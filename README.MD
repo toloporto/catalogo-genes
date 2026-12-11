@@ -23,7 +23,8 @@ https://toloporto.github.io/catalogo-genes/
 - PWA instalable con funcionamiento offline.
 - Gráficos interactivos con Plotly: distribución por cromosoma y posición genómica.
 - Datos locales de respaldo si la API falla.
-- Accesibilidad: skip link, `aria-sort`, filas navegables y foco visible.
+- Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
+  tabla accesible y alternativa textual de los gráficos.
 - Tests unitarios (Vitest) y E2E (Playwright).
 - Integración continua con GitHub Actions.
 
@@ -269,6 +270,114 @@ Para añadir un idioma nuevo:
 1. Añade un bloque en `traducciones` de `i18n.js`.
 2. Añade una opción al selector `#idioma` de `index.html`.
 3. Traduce todas las claves del bloque.
+
+## Accesibilidad
+
+El catálogo sigue las **Pautas de Accesibilidad para el Contenido Web
+(WCAG) 2.1, nivel AA**. La accesibilidad se comprueba con tests automáticos
+(axe-core y Playwright), con Lighthouse y con revisiones manuales de teclado y
+lector de pantalla.
+
+### Decisiones
+
+- **Estructura semántica:** un único `h1`, encabezados en orden, secciones con
+  `aria-labelledby`, landmarks `header`, `main` y `footer`, y `nav` para la
+  paginación.
+- **Skip link:** enlace «Saltar a resultados» visible al recibir el foco. El
+  encabezado de resultados tiene `tabindex="-1"` y recibe el foco al elegir
+  una búsqueda del historial o al lanzar una búsqueda desde el asistente.
+- **Foco visible:** `:focus-visible` global; las filas de la tabla tienen un
+  indicador propio y el contorno se dibuja dentro de la fila.
+- **Mensajes dinámicos:** `#estado` y `#respuesta-ia` usan `role="status"` y
+  `aria-live="polite"`. La región de respuesta permanece en el árbol de
+  accesibilidad aunque esté vacía.
+- **Tabla de resultados:** `caption`, cabeceras con `scope="col"`, `aria-sort`
+  en las columnas ordenables y nombre accesible en cada fila. Enter sobre una
+  fila activa su primer enlace una sola vez.
+- **Gráficos:** el contenedor de Plotly tiene `role="img"` y una etiqueta
+  dinámica. Los mismos datos están disponibles en una tabla resumen dentro de
+  «Ver datos del gráfico», también si Plotly no carga.
+- **Color y contraste:** los estados no dependen solo del color; los enlaces
+  llevan subrayado permanente y el modo oscuro usa variables con contraste
+  suficiente.
+- **Idioma:** `lang` en el documento y en cada opción del selector de idioma.
+
+### Tests de accesibilidad
+
+El archivo `tests/e2e/accesibilidad.spec.js` contiene 15 tests. Puedes ejecutar
+la suite completa o solo la de accesibilidad:
+
+```bash
+npm run test:e2e
+npx playwright test tests/e2e/accesibilidad.spec.js
+```
+
+Los tests usan `@axe-core/playwright` con las reglas WCAG 2.1 A y AA y cubren
+la página inicial, los resultados, el asistente, la interfaz en inglés y el
+modo oscuro. También comprueban la jerarquía de encabezados, los landmarks, el
+skip link, las filas de la tabla, el foco visible, el selector de idioma y las
+regiones de estado.
+
+### Lighthouse
+
+Con la app servida en el puerto 8080:
+
+```bash
+npm run serve      # terminal 1
+npm run lighthouse # terminal 2
+```
+
+El informe HTML se guarda en `lighthouse-accesibilidad.html` y no se versiona.
+Si el puerto 8080 está ocupado, sirve la app en otro puerto y pasa esa URL al
+comando `npx lighthouse`. Para `npm run lighthouse:ci`, el puerto 8080 debe
+estar libre porque LHCI arranca su propio servidor.
+
+Para auditar otra ruta, cambia la URL y usa el mismo archivo de salida:
+
+```bash
+npx lighthouse "http://localhost:8080/?gen=BRCA1&especie=human&limite=5" \
+  --only-categories=accessibility \
+  --chrome-flags="--headless=new --no-sandbox" \
+  --output=html --output-path=./lighthouse-accesibilidad.html
+```
+
+Para integración continua, `npm run lighthouse:ci` arranca el servidor, ejecuta
+Lighthouse tres veces y falla si la mediana de accesibilidad baja de 0.9
+(configuración en `.lighthouserc.json`). Lighthouse necesita Chrome; si no lo
+encuentra, indica el binario con `CHROME_PATH`.
+
+Una puntuación de 1.0 no demuestra por sí sola el cumplimiento de WCAG: solo
+indica que pasan las comprobaciones automáticas.
+
+### Problemas conocidos
+
+- **Plotly:** los gráficos no se pueden explorar con teclado ni con lector de
+  pantalla. La tabla resumen es la alternativa textual y no incluye la
+  interacción de los tooltips.
+- **Cobertura automática:** axe y Lighthouse no detectan todos los problemas
+  (por ejemplo, anuncios de regiones vivas, orden de foco o utilidad de un
+  texto alternativo). Es necesaria una revisión manual.
+- **Contenido del asistente:** la respuesta es texto libre; su calidad y
+  estructura dependen del backend o de las reglas locales.
+- **Objetivos táctiles:** algunos controles pequeños, como las búsquedas del
+  historial, pueden quedar por debajo del tamaño recomendado de 44 × 44 px en
+  móvil. No es un criterio de WCAG 2.1 AA, pero conviene mejorarlo.
+
+### Cómo contribuir
+
+Antes de enviar un pull request que añada o cambie interfaz:
+
+1. Ejecuta `npm test` y `npm run test:e2e`.
+2. Ejecuta los tests de accesibilidad y Lighthouse.
+3. Prueba la interfaz solo con teclado (Tab, Enter, Escape) y comprueba que el
+   foco siempre es visible.
+4. Prueba español e inglés, modo claro y oscuro.
+5. Si añades un control, dale nombre accesible y añade un test en
+   `tests/e2e/accesibilidad.spec.js`.
+6. No ocultes regiones vivas con `display: none` cuando estén vacías.
+
+Las decisiones y los criterios completos están en
+[ACCESIBILIDAD.md](ACCESIBILIDAD.md).
 
 ## Licencia
 

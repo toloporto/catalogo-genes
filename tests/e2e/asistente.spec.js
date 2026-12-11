@@ -18,6 +18,7 @@ test("el asistente responde y lanza una búsqueda", async ({ page }) => {
     timeout: 15000
   });
   await expect(page.locator("#tabla-genes tbody tr").first()).toBeVisible();
+  await expect(page.locator("#resultados-titulo")).toBeFocused();
 });
 
 test("el asistente pide una pregunta si el campo está vacío", async ({ page }) => {

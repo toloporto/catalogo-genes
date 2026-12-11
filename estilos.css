@@ -1,5 +1,19 @@
+/* Enlaces: color temático y subrayado permanente para que no dependan
+   solo del color (WCAG 1.4.1). */
+a {
+  color: var(--color-principal);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
 :root {
   --color-principal: #005a9c;
+  --color-texto-sobre-principal: #ffffff;
   --color-fondo: #f7f9fc;
   --color-superficie: #ffffff;
   --color-texto: #222222;
@@ -8,6 +22,7 @@
   --color-aviso: #7a5c00;
   --color-texto-secundario: #555;
   --color-fondo-tabla-cabecera: rgba(0, 90, 156, 0.08);
+  --color-fondo-fila-foco: rgba(0, 90, 156, 0.12);
   --color-fondo-aviso: rgba(122, 92, 0, 0.1);
   --color-fondo-respuesta: rgba(0, 90, 156, 0.06);
 }
@@ -15,6 +30,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --color-principal: #4da3ff;
+    --color-texto-sobre-principal: #0f1115;
     --color-fondo: #0f1115;
     --color-superficie: #1a1d23;
     --color-texto: #e6e6e6;
@@ -23,6 +39,7 @@
     --color-aviso: #ffcc66;
     --color-texto-secundario: #b0b0b0;
     --color-fondo-tabla-cabecera: rgba(77, 163, 255, 0.15);
+    --color-fondo-fila-foco: rgba(77, 163, 255, 0.22);
     --color-fondo-aviso: rgba(255, 204, 102, 0.1);
     --color-fondo-respuesta: rgba(77, 163, 255, 0.1);
   }
@@ -34,7 +51,7 @@
 
   header {
     background: var(--color-principal);
-    color: #0f1115;
+    color: var(--color-texto-sobre-principal);
   }
 
   section {
@@ -164,7 +181,7 @@
   left: -9999px;
   top: 0;
   background: var(--color-principal, #005a9c);
-  color: white;
+  color: var(--color-texto-sobre-principal, #ffffff);
   padding: 0.5rem 1rem;
   z-index: 1000;
 }
@@ -179,8 +196,21 @@
   outline-offset: 2px;
 }
 
+/* Destino del skip link: foco visible pero discreto. */
+#resultados-titulo:focus {
+  outline: 2px solid var(--color-principal, #005a9c);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 tbody tr:focus {
-  background: rgba(0, 90, 156, 0.12);
+  background: var(--color-fondo-fila-foco);
+}
+
+/* El contorno se dibuja dentro de la fila para que no se solape
+   con las filas vecinas de la tabla. */
+tbody tr:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Ordenación */
@@ -230,8 +260,14 @@ textarea {
   white-space: pre-wrap;
 }
 
+/* Región viva vacía: se colapsa visualmente pero sigue en el árbol de
+   accesibilidad. Con display:none algunos lectores de pantalla no anuncian
+   el primer mensaje que se inserta. */
 .respuesta-ia:empty {
-  display: none;
+  margin: 0;
+  padding: 0;
+  border-left: 0;
+  background: transparent;
 }
 
 .acciones-ia {
@@ -261,4 +297,38 @@ textarea {
   font-style: italic;
   text-align: center;
   padding: 2rem 0;
+}
+
+/* Alternativa textual de los gráficos */
+.datos-grafico {
+  margin-top: 1rem;
+}
+
+.datos-grafico summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-principal);
+}
+
+#tabla-grafico {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+}
+
+#tabla-grafico caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.5rem;
+}
+
+#tabla-grafico th,
+#tabla-grafico td {
+  border: 1px solid var(--color-borde);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+}
+
+#tabla-grafico th {
+  background: var(--color-fondo-tabla-cabecera);
 }

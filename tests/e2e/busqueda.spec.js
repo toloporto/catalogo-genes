@@ -75,6 +75,9 @@ test("guarda y recupera del historial", async ({ page }) => {
 
   await page.reload();
   await expect(page.locator("#historial li").first()).toContainText("TP53");
+
+  await page.click("#historial li button");
+  await expect(page.locator("#resultados-titulo")).toBeFocused();
 });
 
 test("aplica modo oscuro con prefers-color-scheme", async ({ page }) => {

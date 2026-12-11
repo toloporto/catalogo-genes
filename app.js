@@ -11,6 +11,13 @@ const btnCsv = document.getElementById("btn-csv");
 const btnJson = document.getElementById("btn-json");
 const estado = document.getElementById("estado");
 const tbody = document.querySelector("#tabla-genes tbody");
+const tituloResultados = document.getElementById("resultados-titulo");
+
+// Lleva el foco y la vista al encabezado de resultados.
+function enfocarResultados() {
+  tituloResultados.focus({ preventScroll: true });
+  tituloResultados.scrollIntoView({ behavior: "smooth" });
+}
 
 const paginacion = document.getElementById("paginacion");
 const btnAnterior = document.getElementById("btn-anterior");
@@ -163,8 +170,14 @@ function renderResultados(hits) {
 
     fila.tabIndex = 0;
     fila.setAttribute("role", "row");
+    fila.setAttribute(
+      "aria-label",
+      nombre === "—" ? simbolo : `${simbolo} — ${nombre}`
+    );
     fila.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
+      // Solo cuando el foco está en la propia fila; si está en un enlace,
+      // Enter ya lo activa y no debe dispararse dos veces.
+      if (e.key === "Enter" && e.target === fila) {
         const primerEnlace = fila.querySelector("a");
         if (primerEnlace) primerEnlace.click();
       }
@@ -325,6 +338,7 @@ function renderHistorial() {
       selectEspecie.value = item.especie;
       paginaActual = 0;
       buscar(item.termino, item.especie, 0);
+      enfocarResultados();
     });
     li.appendChild(boton);
     historialLista.appendChild(li);
@@ -793,7 +807,7 @@ btnBuscarIA.addEventListener("click", () => {
   añadirAlHistorial(termino, especie);
   buscar(termino, especie, 0);
 
-  document.getElementById("resultados-titulo").scrollIntoView({ behavior: "smooth" });
+  enfocarResultados();
 });
 
 // ---------- Service Worker ----------

@@ -63,6 +63,7 @@ export const traducciones = {
     escribeGen: "Escribe un símbolo o nombre de gen.",
 
     // Paginación
+    paginacion: "Paginación de resultados",
     pagina: "Página {actual} de {total}",
     anterior: "← Anterior",
     siguiente: "Siguiente →",
@@ -103,8 +104,14 @@ export const traducciones = {
     graficoPosiciones: "Posición genómica",
     graficoVacio: "Haz una búsqueda para ver los gráficos.",
     graficoAria: "Gráfico de los resultados de la búsqueda",
+    graficoAriaCromosomas: "Distribución por cromosoma de {n} genes",
+    graficoAriaPosiciones: "Posición genómica de {n} genes",
     graficoNoDisponible:
       "Plotly no está disponible. Los gráficos no se pueden mostrar.",
+    verDatosGrafico: "Ver datos del gráfico",
+    captionTablaGrafico: "Datos del gráfico",
+    colNumeroGenes: "N.º de genes",
+    colGenGrafico: "Gen",
     tituloGraficoCromosomas: "Distribución por cromosoma",
     tituloGraficoPosiciones: "Posición genómica de los genes",
     ejeCromosoma: "Cromosoma",
@@ -185,6 +192,7 @@ export const traducciones = {
     escribeGen: "Type a gene symbol or name.",
 
     // Pagination
+    paginacion: "Results pagination",
     pagina: "Page {actual} of {total}",
     anterior: "← Previous",
     siguiente: "Next →",
@@ -223,8 +231,14 @@ export const traducciones = {
     graficoPosiciones: "Genomic position",
     graficoVacio: "Run a search to see the charts.",
     graficoAria: "Chart of search results",
+    graficoAriaCromosomas: "Distribution by chromosome for {n} genes",
+    graficoAriaPosiciones: "Genomic position of {n} genes",
     graficoNoDisponible:
       "Plotly is not available. Charts cannot be shown.",
+    verDatosGrafico: "Show chart data",
+    captionTablaGrafico: "Chart data",
+    colNumeroGenes: "Number of genes",
+    colGenGrafico: "Gene",
     tituloGraficoCromosomas: "Distribution by chromosome",
     tituloGraficoPosiciones: "Genomic position of genes",
     ejeCromosoma: "Chromosome",

@@ -64,9 +64,16 @@ function configPlotly() {
   };
 }
 
-// ---------- Gráfico 1: distribución por cromosoma ----------
+function compararCromosomas(a, b) {
+  const na = parseInt(a, 10);
+  const nb = parseInt(b, 10);
+  if (!isNaN(na) && !isNaN(nb)) return na - nb;
+  if (!isNaN(na)) return -1;
+  if (!isNaN(nb)) return 1;
+  return a.localeCompare(b);
+}
 
-export function graficoCromosomas(genes) {
+function contarPorCromosoma(genes) {
   const conteo = {};
 
   genes.forEach((gen) => {
@@ -77,16 +84,17 @@ export function graficoCromosomas(genes) {
     conteo[chr] = (conteo[chr] || 0) + 1;
   });
 
-  const cromosomas = Object.keys(conteo).sort((a, b) => {
-    const na = parseInt(a, 10);
-    const nb = parseInt(b, 10);
-    if (!isNaN(na) && !isNaN(nb)) return na - nb;
-    if (!isNaN(na)) return -1;
-    if (!isNaN(nb)) return 1;
-    return a.localeCompare(b);
-  });
+  return Object.keys(conteo)
+    .sort(compararCromosomas)
+    .map((chr) => ({ chr, total: conteo[chr] }));
+}
 
-  const valores = cromosomas.map((c) => conteo[c]);
+// ---------- Gráfico 1: distribución por cromosoma ----------
+
+export function graficoCromosomas(genes) {
+  const conteo = contarPorCromosoma(genes);
+  const cromosomas = conteo.map((item) => item.chr);
+  const valores = conteo.map((item) => item.total);
 
   const datos = [
     {
@@ -132,14 +140,9 @@ export function graficoPosiciones(genes) {
     return;
   }
 
-  const cromosomas = [...new Set(puntos.map((p) => p.chr))].sort((a, b) => {
-    const na = parseInt(a, 10);
-    const nb = parseInt(b, 10);
-    if (!isNaN(na) && !isNaN(nb)) return na - nb;
-    if (!isNaN(na)) return -1;
-    if (!isNaN(nb)) return 1;
-    return a.localeCompare(b);
-  });
+  const cromosomas = [...new Set(puntos.map((p) => p.chr))].sort(
+    compararCromosomas
+  );
 
   const indiceCromosoma = Object.fromEntries(cromosomas.map((c, i) => [c, i]));
   const idioma = idiomaActual();
@@ -188,6 +191,83 @@ export function graficoPosiciones(genes) {
   Plotly.react("grafico", datos, layout, configPlotly());
 }
 
+// ---------- Alternativa textual del gráfico ----------
+
+function limpiarTablaGrafico() {
+  const detalles = document.getElementById("datos-grafico");
+  const tabla = document.getElementById("tabla-grafico");
+  if (detalles) detalles.hidden = true;
+  if (tabla) {
+    const thead = tabla.querySelector("thead");
+    const tbody = tabla.querySelector("tbody");
+    if (thead) thead.innerHTML = "";
+    if (tbody) tbody.innerHTML = "";
+  }
+}
+
+function actualizarTablaGrafico(genes, tipo) {
+  const detalles = document.getElementById("datos-grafico");
+  const tabla = document.getElementById("tabla-grafico");
+  if (!detalles || !tabla) return;
+
+  const caption = tabla.querySelector("caption");
+  const thead = tabla.querySelector("thead");
+  const tbody = tabla.querySelector("tbody");
+  if (!caption || !thead || !tbody) return;
+
+  const idioma = idiomaActual();
+  const esPosiciones = tipo === "posiciones";
+
+  thead.innerHTML = "";
+  tbody.innerHTML = "";
+
+  const cabecera = document.createElement("tr");
+  const columnas = esPosiciones
+    ? ["colGenGrafico", "ejeCromosoma", "ejePosicion"]
+    : ["ejeCromosoma", "colNumeroGenes"];
+
+  columnas.forEach((clave) => {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = t(clave, idioma);
+    cabecera.appendChild(th);
+  });
+  thead.appendChild(cabecera);
+
+  caption.textContent = t(
+    esPosiciones ? "tituloGraficoPosiciones" : "tituloGraficoCromosomas",
+    idioma
+  );
+
+  const añadirCelda = (fila, valor) => {
+    const td = document.createElement("td");
+    td.textContent = valor;
+    fila.appendChild(td);
+  };
+
+  if (esPosiciones) {
+    genes.forEach((gen) => {
+      const pos = Array.isArray(gen.genomic_pos)
+        ? gen.genomic_pos[0]
+        : gen.genomic_pos;
+      const fila = document.createElement("tr");
+      añadirCelda(fila, gen.symbol || "—");
+      añadirCelda(fila, `chr${pos.chr}`);
+      añadirCelda(fila, formatearNumero(pos.start, idioma));
+      tbody.appendChild(fila);
+    });
+  } else {
+    contarPorCromosoma(genes).forEach(({ chr, total }) => {
+      const fila = document.createElement("tr");
+      añadirCelda(fila, `chr${chr}`);
+      añadirCelda(fila, formatearNumero(total, idioma));
+      tbody.appendChild(fila);
+    });
+  }
+
+  detalles.hidden = false;
+}
+
 // ---------- Función principal ----------
 
 export function actualizarGrafico(genes, tipo) {
@@ -203,12 +283,16 @@ export function actualizarGrafico(genes, tipo) {
   });
 
   if (genesGraficables.length === 0) {
+    limpiarTablaGrafico();
     contenedor.hidden = true;
     vacio.hidden = false;
     vacio.textContent = t("graficoVacio", idiomaActual());
     if (plotlyDisponible()) Plotly.purge("grafico");
     return;
   }
+
+  // La tabla es la alternativa textual, también si Plotly no está disponible.
+  actualizarTablaGrafico(genesGraficables, tipo);
 
   if (!plotlyDisponible()) {
     contenedor.hidden = true;
@@ -219,6 +303,16 @@ export function actualizarGrafico(genes, tipo) {
 
   contenedor.hidden = false;
   vacio.hidden = true;
+
+  const idioma = idiomaActual();
+  contenedor.setAttribute(
+    "aria-label",
+    t(
+      tipo === "posiciones" ? "graficoAriaPosiciones" : "graficoAriaCromosomas",
+      idioma,
+      { n: formatearNumero(genesGraficables.length, idioma) }
+    )
+  );
 
   if (tipo === "posiciones") {
     graficoPosiciones(genesGraficables);

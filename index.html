@@ -23,6 +23,7 @@
   <meta name="apple-mobile-web-app-title" content="Genes">
   <link rel="apple-touch-icon" href="iconos/icon-192.png">
   <link rel="stylesheet" href="estilos.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -163,6 +164,25 @@
           <!-- Aquí se insertan las filas -->
         </tbody>
       </table>
+    </section>
+
+    <!-- Gráficos -->
+    <section aria-labelledby="graficos-titulo">
+      <h2 id="graficos-titulo" data-i18n="graficosTitulo">Visualización</h2>
+
+      <div class="graficos-controles">
+        <label for="tipo-grafico" data-i18n="graficoTipo">Tipo de gráfico:</label>
+        <select id="tipo-grafico">
+          <option value="cromosomas" selected data-i18n="graficoCromosomas">Distribución por cromosoma</option>
+          <option value="posiciones" data-i18n="graficoPosiciones">Posición genómica</option>
+        </select>
+      </div>
+
+      <div id="grafico" class="grafico" role="img" hidden
+        data-i18n-aria-label="graficoAria"
+        aria-label="Gráfico de los resultados de la búsqueda"></div>
+
+      <p id="grafico-vacio" class="grafico-vacio" data-i18n="graficoVacio">Haz una búsqueda para ver los gráficos.</p>
     </section>
   </main>
 

@@ -237,3 +237,28 @@ textarea {
 .acciones-ia {
   margin-top: 1rem;
 }
+
+/* Gráficos */
+.graficos-controles {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.grafico {
+  width: 100%;
+  min-height: 400px;
+}
+
+#grafico[hidden] {
+  display: none;
+}
+
+.grafico-vacio {
+  color: var(--color-texto-secundario);
+  font-style: italic;
+  text-align: center;
+  padding: 2rem 0;
+}

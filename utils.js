@@ -1,11 +1,14 @@
+export function esCromosoma(chr) {
+  return /^(?:\d+|[XYM]|MT)$/i.test(String(chr));
+}
+
 export function formatearPosicion(pos) {
   if (!pos) return "—";
   const p = Array.isArray(pos) ? pos[0] : pos;
   if (!p || !p.chr) return "—";
 
   const chr = String(p.chr);
-  const esCromosoma = /^(?:\d+|[XYM]|MT)$/i.test(chr);
-  const prefijo = esCromosoma ? "chr" : "";
+  const prefijo = esCromosoma(chr) ? "chr" : "";
 
   return `${prefijo}${chr}:${p.start}-${p.end}`;
 }

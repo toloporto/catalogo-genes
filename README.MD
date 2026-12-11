@@ -21,6 +21,7 @@ https://toloporto.github.io/catalogo-genes/
 - Asistente IA en lenguaje natural: reglas locales sin coste y backend opcional en Cloudflare Workers (OpenAI o Gemini).
 - Modo oscuro automático según `prefers-color-scheme`.
 - PWA instalable con funcionamiento offline.
+- Gráficos interactivos con Plotly: distribución por cromosoma y posición genómica.
 - Datos locales de respaldo si la API falla.
 - Accesibilidad: skip link, `aria-sort`, filas navegables y foco visible.
 - Tests unitarios (Vitest) y E2E (Playwright).
@@ -30,9 +31,11 @@ https://toloporto.github.io/catalogo-genes/
 
 - HTML5 semántico
 - CSS con variables, Flexbox y `prefers-color-scheme`
+
 - JavaScript (módulos ES) con `fetch`
 - API REST de MyGene.info
 - Service Worker y Web App Manifest (PWA)
+- Plotly.js (gráficos)
 - Cloudflare Workers (asistente IA opcional)
 - Vitest y Playwright
 - GitHub Actions y GitHub Pages
@@ -50,6 +53,7 @@ catalogo-genes/
 │   └── icon-maskable-512.png
 ├── estilos.css
 ├── app.js
+├── graficos.js
 ├── ia.js
 ├── i18n.js
 ├── utils.js
@@ -228,6 +232,24 @@ El catálogo es una Progressive Web App:
 ### Nota
 
 El service worker solo funciona en `https://` o `http://localhost`. No funciona con `file://`.
+
+## Gráficos
+
+La sección **Visualización** incluye dos gráficos interactivos hechos con
+[Plotly.js](https://plotly.com/javascript/):
+
+- **Distribución por cromosoma**: barras con el número de genes de los
+  resultados en cada cromosoma.
+- **Posición genómica**: dispersión de los genes según su posición (en pb),
+  agrupados por cromosoma.
+
+Los gráficos se actualizan con los resultados filtrados y ordenados, no solo
+con la página visible, y se adaptan al modo oscuro y al tamaño de la pantalla.
+Puedes cambiar de gráfico con el selector «Tipo de gráfico».
+
+Plotly se carga desde su CDN (`cdn.plot.ly`). Si no hay conexión y el script no
+está disponible, la sección muestra un aviso y el resto de la aplicación sigue
+funcionando con normalidad.
 
 ## Licencia
 

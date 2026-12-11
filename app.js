@@ -1,5 +1,6 @@
 import { t } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
+import { actualizarGrafico } from "./graficos.js";
 import { formatearPosicion, valorOrdenable } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
@@ -38,6 +39,7 @@ let idiomaActual = "es";
 const filtroChr = document.getElementById("filtro-chr");
 const filtroDesde = document.getElementById("filtro-desde");
 const filtroHasta = document.getElementById("filtro-hasta");
+const selectTipoGrafico = document.getElementById("tipo-grafico");
 
 // ---------- URL compartible ----------
 
@@ -230,6 +232,7 @@ function refrescarVista() {
   resultadosFiltrados = aplicarFiltros(todosLosResultados);
   aplicarOrden();
   renderPagina();
+  actualizarGraficosConResultados(resultadosFiltrados);
 }
 
 function limpiarTabla() {
@@ -242,6 +245,8 @@ function limpiarTabla() {
   btnCsv.disabled = true;
   btnJson.disabled = true;
   paginacion.hidden = true;
+  window.__ultimosGenesGrafico = [];
+  actualizarGrafico([], selectTipoGrafico.value);
 }
 
 // ---------- Historial con localStorage ----------
@@ -584,6 +589,17 @@ function actualizarIndicadoresOrden() {
   }
 }
 
+// ---------- Gráficos ----------
+
+function actualizarGraficosConResultados(genes) {
+  window.__ultimosGenesGrafico = genes;
+  actualizarGrafico(genes, selectTipoGrafico.value);
+}
+
+selectTipoGrafico.addEventListener("change", () => {
+  actualizarGrafico(window.__ultimosGenesGrafico || [], selectTipoGrafico.value);
+});
+
 // ---------- Inicialización con URL ----------
 
 function inicializarDesdeURL(reemplazar = false) {
@@ -631,7 +647,13 @@ function aplicarIdioma(idioma) {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     el.placeholder = t(el.dataset.i18nPlaceholder, idioma);
   });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel, idioma));
+  });
   localStorage.setItem("idioma", idioma);
+  if (Array.isArray(window.__ultimosGenesGrafico)) {
+    actualizarGrafico(window.__ultimosGenesGrafico, selectTipoGrafico.value);
+  }
 }
 
 selectorIdioma.addEventListener("change", () => {

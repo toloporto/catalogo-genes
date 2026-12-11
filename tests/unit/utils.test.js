@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatearPosicion, valorOrdenable } from "../../utils.js";
+import { esCromosoma, formatearPosicion, valorOrdenable } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -25,6 +25,22 @@ describe("formatearPosicion", () => {
   it("no añade chr a contigs o scaffolds", () => {
     expect(formatearPosicion({ chr: "QGOO01036689.1", start: 1, end: 2 })).toBe("QGOO01036689.1:1-2");
     expect(formatearPosicion({ chr: "FNWR01000068.1", start: 1, end: 2 })).toBe("FNWR01000068.1:1-2");
+  });
+});
+
+describe("esCromosoma", () => {
+  it("acepta cromosomas numerados y sexuales", () => {
+    expect(esCromosoma("1")).toBe(true);
+    expect(esCromosoma("22")).toBe(true);
+    expect(esCromosoma("X")).toBe(true);
+    expect(esCromosoma("y")).toBe(true);
+    expect(esCromosoma("MT")).toBe(true);
+  });
+
+  it("rechaza contigs, scaffolds y valores vacíos", () => {
+    expect(esCromosoma("QGOO01036689.1")).toBe(false);
+    expect(esCromosoma("FNWR01000068.1")).toBe(false);
+    expect(esCromosoma("")).toBe(false);
   });
 });
 

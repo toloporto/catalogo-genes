@@ -47,7 +47,19 @@ export const traducciones = {
     iaBuscar: "Buscar estos genes",
     iaSinPregunta: "Escribe una pregunta para el asistente.",
     iaPensando: "Pensando…",
-    iaError: "No se pudo contactar con el asistente. Inténtalo de nuevo."
+    iaError: "No se pudo contactar con el asistente. Inténtalo de nuevo.",
+    graficosTitulo: "Visualización",
+    graficoTipo: "Tipo de gráfico:",
+    graficoCromosomas: "Distribución por cromosoma",
+    graficoPosiciones: "Posición genómica",
+    graficoVacio: "Haz una búsqueda para ver los gráficos.",
+    graficoSinConexion: "Los gráficos necesitan conexión para cargar Plotly.",
+    graficoAria: "Gráfico de los resultados de la búsqueda",
+    graficoCromosomasTitulo: "Distribución por cromosoma",
+    graficoPosicionesTitulo: "Posición genómica de los genes",
+    graficoEjeCromosoma: "Cromosoma",
+    graficoEjePosicion: "Posición (pb)",
+    graficoHoverGen: "gen(es)"
   },
   en: {
     titulo: "Gene catalog",
@@ -97,7 +109,19 @@ export const traducciones = {
     iaBuscar: "Search these genes",
     iaSinPregunta: "Type a question for the assistant.",
     iaPensando: "Thinking…",
-    iaError: "Could not reach the assistant. Please try again."
+    iaError: "Could not reach the assistant. Please try again.",
+    graficosTitulo: "Visualization",
+    graficoTipo: "Chart type:",
+    graficoCromosomas: "Chromosome distribution",
+    graficoPosiciones: "Genomic position",
+    graficoVacio: "Run a search to see the charts.",
+    graficoSinConexion: "Charts need a connection to load Plotly.",
+    graficoAria: "Chart of the search results",
+    graficoCromosomasTitulo: "Chromosome distribution",
+    graficoPosicionesTitulo: "Genomic position of genes",
+    graficoEjeCromosoma: "Chromosome",
+    graficoEjePosicion: "Position (bp)",
+    graficoHoverGen: "gene(s)"
   }
 };
 

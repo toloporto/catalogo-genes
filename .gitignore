@@ -1,6 +1,8 @@
 node_modules/
 test-results/
 playwright-report/
+lighthouse-accesibilidad.html
+.lighthouseci/
 .wrangler/
 .claude/settings.local.json*
 .DS_Store

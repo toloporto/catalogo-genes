@@ -6,11 +6,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "serve": "npx http-server . -p 8080"
+    "serve": "npx http-server . -p 8080",
+    "lighthouse": "lighthouse http://localhost:8080 --only-categories=accessibility --chrome-flags=\"--headless=new --no-sandbox\" --output=html --output-path=./lighthouse-accesibilidad.html",
+    "lighthouse:ci": "lhci autorun"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.45.0",
     "http-server": "^14.1.1",
+    "lighthouse": "^13.8.0",
     "vitest": "^1.6.0"
   }
 }

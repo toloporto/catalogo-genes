@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 
 test("el asistente responde y lanza una búsqueda", async ({ page }) => {
   await page.goto("/");

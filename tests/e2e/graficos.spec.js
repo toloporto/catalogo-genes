@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 
 test("muestra el aviso inicial sin búsqueda", async ({ page }) => {
   await page.goto("/");

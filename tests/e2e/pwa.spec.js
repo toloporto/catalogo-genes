@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./fixtures.js";
 
 test("expone el manifest y registra el service worker", async ({ page }) => {
   await page.goto("/");

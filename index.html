@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de genes</title>
+
+  <!-- Metadatos SEO y redes sociales -->
+  <meta name="description" content="Buscador de genes con enlaces a Ensembl y NCBI. Datos de MyGene.info.">
+  <meta name="author" content="Tu nombre">
+  <meta property="og:title" content="Catálogo de genes">
+  <meta property="og:description" content="Busca genes por símbolo o nombre y obtén enlaces a Ensembl y NCBI.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://toloporto.github.io/catalogo-genes/">
+  <meta property="og:image" content="favicon.svg">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Favicon -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Estilos -->
+  <link rel="stylesheet" href="estilos.css">
+
+  <!-- Script -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Catálogo de genes</h1>
+    <p>Busca un gen por símbolo o nombre. Datos de MyGene.info.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="buscador-titulo">
+      <h2 id="buscador-titulo">Buscar gen</h2>
+      <form id="form-busqueda">
+        <div class="campo">
+          <label for="gen">Símbolo o nombre:</label>
+          <input type="text" id="gen" name="gen" placeholder="Ejemplo: BRCA1" required>
+        </div>
+
+        <div class="campo">
+          <label for="especie">Especie:</label>
+          <select id="especie" name="especie">
+            <option value="human" selected>Humano (Homo sapiens)</option>
+            <option value="mouse">Ratón (Mus musculus)</option>
+            <option value="rat">Rata (Rattus norvegicus)</option>
+            <option value="zebrafish">Zebrafish (Danio rerio)</option>
+            <option value="fruitfly">Mosca (Drosophila melanogaster)</option>
+            <option value="yeast">Levadura (Saccharomyces cerevisiae)</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="limite">Resultados:</label>
+          <select id="limite" name="limite">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+
+        <div class="acciones">
+          <button type="submit">Buscar</button>
+          <button type="button" id="btn-csv" disabled>Descargar CSV</button>
+        </div>
+      </form>
+
+      <p id="estado" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="resultados-titulo">
+      <h2 id="resultados-titulo">Resultados</h2>
+      <table id="tabla-genes">
+        <caption>Genes encontrados</caption>
+        <thead>
+          <tr>
+            <th scope="col">Símbolo</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Alias</th>
+            <th scope="col">Entrez</th>
+            <th scope="col">Ensembl</th>
+            <th scope="col">Posición</th>
+            <th scope="col">Tax ID</th>
+            <th scope="col">Resumen</th>
+            <th scope="col">Enlaces</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Aquí se insertan las filas -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Datos: <a href="https://mygene.info/" target="_blank" rel="noopener noreferrer">MyGene.info</a> ·
+      Licencia <a href="LICENSE">CC BY 4.0</a> · Tu nombre
+    </p>
+  </footer>
+</body>
+</html>

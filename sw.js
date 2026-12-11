@@ -3,7 +3,7 @@
 // Cachea archivos estáticos y sirve offline cuando la red falla.
 // Al modificar archivos, incrementa CACHE_NAME para invalidar la caché.
 
-const CACHE_NAME = "catalogo-genes-v8";
+const CACHE_NAME = "catalogo-genes-v9";
 
 const ARCHIVOS_CACHE = [
   "./",

@@ -1,7 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { beforeAll, describe, it, expect, vi } from "vitest";
 import { AVISO_IA, preguntarIA } from "../../ia.js";
 
 describe("preguntarIA en modo local", () => {
+  beforeAll(() => {
+    // El endpoint real está configurado en ia.js; en tests se simula
+    // que el backend no responde para ejercitar las reglas locales.
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("sin red"); }));
+  });
+
   it("propone reparación del ADN como búsqueda", async () => {
     const datos = await preguntarIA(
       "Busca genes relacionados con reparación del ADN en humanos"

@@ -7,7 +7,7 @@
 
 import { t } from "./i18n.js";
 
-const ENDPOINT_IA = "";
+const ENDPOINT_IA = "https://catalogo-genes-ia.antolin-porto.workers.dev";
 
 export const AVISO_IA = t("avisoIA", "es");
 

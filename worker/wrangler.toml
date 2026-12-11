@@ -1,8 +1,22 @@
 name = "catalogo-genes-ia"
 main = "src/index.js"
-compatibility_date = "2024-12-01"
+compatibility_date = "2026-12-11"
+
+# Workers AI: no necesita clave API externa.
+[ai]
+binding = "AI"
+
+# Máximo 20 preguntas por minuto y dirección IP.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 20
+period = 60
 
 [vars]
-# Origen permitido para CORS. En local puedes usar "*" o añadir
-# "http://localhost:8081" (http-server sirve ahí si el 8080 está ocupado).
+# Solo este origen web puede usar el Worker en producción.
+# El Worker también acepta localhost para pruebas locales.
 ORIGEN_PERMITIDO = "https://toloporto.github.io"
+WORKERS_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"

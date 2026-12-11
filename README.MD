@@ -27,14 +27,14 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Historial de búsquedas con `localStorage`.
 - Exportación a CSV y JSON de los resultados filtrados.
 - Internacionalización español/inglés.
-- Asistente IA en lenguaje natural: reglas locales sin coste y backend opcional en Cloudflare Workers (OpenAI o Gemini).
+- Asistente IA en lenguaje natural: reglas locales sin coste y backend opcional en Cloudflare Workers AI.
 - Modo oscuro automático según `prefers-color-scheme`.
 - PWA instalable con funcionamiento offline.
 - Gráficos interactivos con Plotly: distribución por cromosoma y posición genómica.
 - Datos locales de respaldo si la API falla.
 - Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
   tabla accesible y alternativa textual de los gráficos.
-- Tests unitarios (Vitest, 30) y E2E (Playwright, 41; 19 de accesibilidad).
+- Tests unitarios (Vitest, 35) y E2E (Playwright, 41; 19 de accesibilidad).
 - Integración continua con GitHub Actions.
 
 ## Tecnologías
@@ -206,28 +206,34 @@ Ejemplos de preguntas:
 
 ### Backend serverless opcional
 
-El proyecto incluye un Worker de Cloudflare en `worker/` preparado para conectar con OpenAI o Gemini.
+El proyecto incluye un Worker de Cloudflare en `worker/` preparado para usar
+Workers AI con el modelo `@cf/google/gemma-4-26b-a4b-it`. No necesita clave
+API externa: usa el binding `AI` de Cloudflare y su asignación gratuita
+diaria. También acepta `GEMINI_API_KEY` u `OPENAI_API_KEY` como proveedores
+alternativos si se configuran como secretos.
+
+El Worker solo acepta peticiones desde el origen publicado y localhost,
+limita cada pregunta a 500 caracteres y aplica
+un máximo de 20 preguntas por minuto y dirección IP.
 
 #### Desplegar el Worker
 
 ```bash
-npm install -g wrangler
-wrangler login
 cd worker
-wrangler secret put OPENAI_API_KEY   # o GEMINI_API_KEY
-wrangler deploy
+npx wrangler login
+npx wrangler deploy
 ```
 
 Wrangler te dará una URL como:
 
 ```text
-https://catalogo-genes-ia.tuusuario.workers.dev
+https://catalogo-genes-ia.antolin-porto.workers.dev
 ```
 
 Cámbiala en `ia.js`:
 
 ```javascript
-const ENDPOINT_IA = "https://catalogo-genes-ia.tuusuario.workers.dev";
+const ENDPOINT_IA = "https://catalogo-genes-ia.antolin-porto.workers.dev";
 ```
 
 Y revisa el origen permitido en `worker/wrangler.toml`:
@@ -239,9 +245,9 @@ ORIGEN_PERMITIDO = "https://toloporto.github.io"
 
 ### Comportamiento
 
-- Si el Worker responde, se usa el LLM.
+- Si el Worker responde, se usa Workers AI.
 - Si el Worker falla o no existe, se usan las reglas locales.
-- La clave nunca se expone en el navegador.
+- Workers AI no requiere clave externa. Si se usa Gemini u OpenAI, la clave queda como secreto de Cloudflare y nunca se expone en el navegador.
 
 ### Aviso
 

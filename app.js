@@ -1,4 +1,4 @@
-import { t } from "./i18n.js";
+import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
 import { formatearPosicion, valorOrdenable } from "./utils.js";
@@ -35,6 +35,7 @@ let paginaActual = 0;
 let ultimaBusqueda = null;
 let ordenActual = { campo: "", direccion: "asc" };
 let idiomaActual = "es";
+let ultimoEstado = null;
 
 const filtroChr = document.getElementById("filtro-chr");
 const filtroDesde = document.getElementById("filtro-desde");
@@ -100,6 +101,18 @@ function estadoActual() {
 function mostrarEstado(mensaje, tipo = "") {
   estado.textContent = mensaje;
   estado.className = tipo;
+}
+
+// Muestra un mensaje traducible y recuerda clave y parámetros para poder
+// repintarlo al cambiar de idioma sin repetir la acción.
+function mostrarEstadoTraducido(clave, tipo = "", params = {}) {
+  ultimoEstado = { clave, tipo, params };
+  const traducidos = {};
+  for (const [nombre, valor] of Object.entries(params)) {
+    traducidos[nombre] =
+      typeof valor === "number" ? formatearNumero(valor, idiomaActual) : valor;
+  }
+  mostrarEstado(t(clave, idiomaActual, traducidos), tipo);
 }
 
 function crearCelda(texto, clase = "") {
@@ -182,10 +195,8 @@ function actualizarEstadoResultados() {
   const descargados = todosLosResultados.length;
 
   if (total === 0) {
-    mostrarEstado(
-      descargados > 0
-        ? "Ningún resultado coincide con los filtros."
-        : t("sinResultados", idiomaActual),
+    mostrarEstadoTraducido(
+      descargados > 0 ? "sinFiltros" : "sinResultados",
       "aviso"
     );
     return;
@@ -196,14 +207,19 @@ function actualizarEstadoResultados() {
   const hasta = Math.min((paginaActual + 1) * limite, total);
 
   if (total < descargados) {
-    mostrarEstado(`Mostrando ${desde}–${hasta} de ${total} resultados (filtros aplicados).`, "aviso");
+    mostrarEstadoTraducido("mostrandoFiltrados", "aviso", {
+      filtrados: total,
+      total: descargados
+    });
   } else if (totalSinFiltrar > descargados) {
-    mostrarEstado(
-      `Mostrando ${desde}–${hasta} de ${total} resultados (se descargaron ${descargados} de ${totalSinFiltrar}).`,
-      "aviso"
-    );
+    mostrarEstadoTraducido("mostrandoDescargados", "aviso", {
+      desde,
+      hasta,
+      descargados,
+      total: totalSinFiltrar
+    });
   } else {
-    mostrarEstado(`Mostrando ${desde}–${hasta} de ${total} resultado(s).`);
+    mostrarEstadoTraducido("mostrando", "", { desde, hasta, total });
   }
 }
 
@@ -301,6 +317,9 @@ function renderHistorial() {
     const boton = document.createElement("button");
     boton.type = "button";
     boton.textContent = `${item.termino} · ${item.especie}`;
+    if (item.fecha) {
+      boton.title = formatearFecha(item.fecha, idiomaActual);
+    }
     boton.addEventListener("click", () => {
       inputGen.value = item.termino;
       selectEspecie.value = item.especie;
@@ -313,7 +332,7 @@ function renderHistorial() {
 }
 
 btnLimpiarHistorial.addEventListener("click", () => {
-  if (confirm("¿Borrar todo el historial de búsquedas?")) {
+  if (confirm(t("confirmarLimpiar", idiomaActual))) {
     localStorage.removeItem(HISTORIAL_KEY);
     renderHistorial();
   }
@@ -332,7 +351,10 @@ function actualizarPaginacion() {
   }
 
   paginacion.hidden = false;
-  infoPagina.textContent = `${t("pagina", idiomaActual)} ${paginaHumana} de ${totalPaginas}`;
+  infoPagina.textContent = t("pagina", idiomaActual, {
+    actual: formatearNumero(paginaHumana, idiomaActual),
+    total: formatearNumero(totalPaginas, idiomaActual)
+  });
 
   btnAnterior.disabled = paginaActual === 0;
   btnSiguiente.disabled = paginaHumana >= totalPaginas;
@@ -374,7 +396,7 @@ async function buscar(termino, especie, pagina, reemplazar = false) {
     reemplazar
   );
 
-  mostrarEstado(t("buscando", idiomaActual));
+  mostrarEstadoTraducido("buscando");
   limpiarTabla();
   paginaActual = pagina;
 
@@ -405,7 +427,7 @@ async function buscar(termino, especie, pagina, reemplazar = false) {
     totalSinFiltrar = datos.total || 0;
 
     if (!datos.hits || datos.hits.length === 0) {
-      mostrarEstado(t("sinResultados", idiomaActual), "aviso");
+      mostrarEstadoTraducido("sinResultados", "aviso");
       actualizarPaginacion();
       return;
     }
@@ -425,18 +447,22 @@ async function buscar(termino, especie, pagina, reemplazar = false) {
       btnCsv.disabled = false;
       btnJson.disabled = false;
       refrescarVista();
-      mostrarEstado(`API no disponible. Mostrando ${locales.hits.length} resultado(s) locales.`, "aviso");
+      mostrarEstadoTraducido("avisoDatosLocales", "aviso", {
+        n: locales.hits.length
+      });
       return;
     }
 
     if (!navigator.onLine) {
-      mostrarEstado(t("errorRed", idiomaActual), "error");
+      mostrarEstadoTraducido("errorRed", "error");
     } else if (String(error.message || "").includes("HTTP")) {
-      mostrarEstado(`${t("errorServidor", idiomaActual)} ${error.message}`, "error");
+      mostrarEstadoTraducido("errorServidor", "error", {
+        detalle: error.message
+      });
     } else if (error.name === "TypeError") {
-      mostrarEstado(`${t("errorApi", idiomaActual)} Puede ser un problema de CORS o de red.`, "error");
+      mostrarEstadoTraducido("errorApi", "error");
     } else {
-      mostrarEstado(`${t("errorInesperado", idiomaActual)} Revisa la consola.`, "error");
+      mostrarEstadoTraducido("errorInesperado", "error");
     }
 
     actualizarPaginacion();
@@ -467,7 +493,7 @@ form.addEventListener("submit", async (evento) => {
   const especie = selectEspecie.value;
 
   if (!termino) {
-    mostrarEstado("Escribe un símbolo o nombre de gen.", "error");
+    mostrarEstadoTraducido("escribeGen", "error");
     return;
   }
 
@@ -626,6 +652,7 @@ function inicializarDesdeURL(reemplazar = false) {
   ultimaBusqueda = null;
   paginaActual = 0;
   limpiarTabla();
+  ultimoEstado = null;
   mostrarEstado("");
 }
 
@@ -650,7 +677,20 @@ function aplicarIdioma(idioma) {
   document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
     el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel, idioma));
   });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.dataset.i18nTitle, idioma);
+  });
   localStorage.setItem("idioma", idioma);
+
+  // Repintar los mensajes dinámicos que ya estaban visibles.
+  if (ultimoEstado) {
+    mostrarEstadoTraducido(
+      ultimoEstado.clave,
+      ultimoEstado.tipo,
+      ultimoEstado.params
+    );
+  }
+
   if (Array.isArray(window.__ultimosGenesGrafico)) {
     actualizarGrafico(window.__ultimosGenesGrafico, selectTipoGrafico.value);
   }
@@ -660,6 +700,8 @@ selectorIdioma.addEventListener("change", () => {
   aplicarIdioma(selectorIdioma.value);
   actualizarIndicadoresOrden();
   actualizarPaginacion();
+  renderHistorial();
+  actualizarBotonBuscarIA();
 });
 
 const idiomaGuardado = localStorage.getItem("idioma") || "es";
@@ -680,8 +722,32 @@ const btnEjemploIA = document.getElementById("btn-ejemplo-ia");
 
 let ultimaAccionIA = null;
 
+const CLAVES_ESPECIE = {
+  human: "humano",
+  mouse: "raton",
+  rat: "rata",
+  zebrafish: "zebrafish",
+  fruitfly: "mosca",
+  yeast: "levadura"
+};
+
+function nombreEspecieClave(codigo) {
+  return CLAVES_ESPECIE[codigo] || "humano";
+}
+
+function actualizarBotonBuscarIA() {
+  if (!ultimaAccionIA || ultimaAccionIA.accion !== "buscar" || !ultimaAccionIA.termino) {
+    return;
+  }
+
+  btnBuscarIA.textContent = t("buscarGenEn", idiomaActual, {
+    termino: ultimaAccionIA.termino,
+    especie: t(nombreEspecieClave(ultimaAccionIA.especie), idiomaActual)
+  });
+}
+
 btnEjemploIA.addEventListener("click", () => {
-  preguntaIA.value = t("iaEjemploPregunta", idiomaActual);
+  preguntaIA.value = t("placeholderIA", idiomaActual);
   preguntaIA.focus();
 });
 
@@ -690,12 +756,12 @@ formIA.addEventListener("submit", async (evento) => {
 
   const pregunta = preguntaIA.value.trim();
   if (!pregunta) {
-    respuestaIA.textContent = t("iaSinPregunta", idiomaActual);
+    respuestaIA.textContent = t("escribePregunta", idiomaActual);
     accionesIA.hidden = true;
     return;
   }
 
-  respuestaIA.textContent = t("iaPensando", idiomaActual);
+  respuestaIA.textContent = t("pensando", idiomaActual);
   accionesIA.hidden = true;
 
   try {
@@ -705,12 +771,11 @@ formIA.addEventListener("submit", async (evento) => {
 
     if (datos.accion === "buscar" && datos.termino) {
       accionesIA.hidden = false;
-      btnBuscarIA.textContent =
-        `${t("iaBuscar", idiomaActual)}: «${datos.termino}» (${datos.especie})`;
+      actualizarBotonBuscarIA();
     }
   } catch (error) {
     console.error(error);
-    respuestaIA.textContent = t("iaError", idiomaActual);
+    respuestaIA.textContent = t("errorAsistente", idiomaActual);
   }
 });
 

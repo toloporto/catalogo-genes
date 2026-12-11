@@ -3,7 +3,7 @@
 // Plotly se carga desde CDN; si no está disponible (por ejemplo, offline),
 // la sección de gráficos muestra un aviso y el resto de la app sigue igual.
 
-import { t } from "./i18n.js";
+import { t, idiomaActual, formatearNumero } from "./i18n.js";
 import { esCromosoma } from "./utils.js";
 
 const COLORES = {
@@ -16,10 +16,6 @@ const COLORES = {
   grid: "#d0d7de",
   gridOscuro: "#2d333b"
 };
-
-function idioma() {
-  return document.documentElement.lang === "en" ? "en" : "es";
-}
 
 function esModoOscuro() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -98,14 +94,17 @@ export function graficoCromosomas(genes) {
       y: valores,
       type: "bar",
       marker: { color: color("barra") },
-      hovertemplate: `%{x}<br>%{y} ${t("graficoHoverGen", idioma())}<extra></extra>`
+      hovertemplate:
+        "%{x}<br>%{y} " +
+        t("hoverCromosoma", idiomaActual()) +
+        "<extra></extra>"
     }
   ];
 
   Plotly.react(
     "grafico",
     datos,
-    layoutBase(t("graficoCromosomasTitulo", idioma())),
+    layoutBase(t("tituloGraficoCromosomas", idiomaActual())),
     configPlotly()
   );
 }
@@ -143,13 +142,17 @@ export function graficoPosiciones(genes) {
   });
 
   const indiceCromosoma = Object.fromEntries(cromosomas.map((c, i) => [c, i]));
-  const localizacion = idioma() === "en" ? "en-US" : "es-ES";
+  const idioma = idiomaActual();
 
   const x = puntos.map((p) => indiceCromosoma[p.chr]);
   const y = puntos.map((p) => p.start);
-  const texto = puntos.map(
-    (p) =>
-      `${p.simbolo}<br>${p.nombre}<br>chr${p.chr}:${p.start.toLocaleString(localizacion)}`
+  const texto = puntos.map((p) =>
+    t("hoverGen", idioma, {
+      simbolo: p.simbolo,
+      nombre: p.nombre,
+      chr: p.chr,
+      posicion: formatearNumero(p.start, idioma)
+    })
   );
 
   const datos = [
@@ -168,17 +171,17 @@ export function graficoPosiciones(genes) {
     }
   ];
 
-  const layout = layoutBase(t("graficoPosicionesTitulo", idioma()));
+  const layout = layoutBase(t("tituloGraficoPosiciones", idioma));
   layout.xaxis = {
     ...layout.xaxis,
     tickmode: "array",
     tickvals: cromosomas.map((_, i) => i),
     ticktext: cromosomas.map((c) => `chr${c}`),
-    title: t("graficoEjeCromosoma", idioma())
+    title: t("ejeCromosoma", idioma)
   };
   layout.yaxis = {
     ...layout.yaxis,
-    title: t("graficoEjePosicion", idioma()),
+    title: t("ejePosicion", idioma),
     tickformat: ","
   };
 
@@ -202,7 +205,7 @@ export function actualizarGrafico(genes, tipo) {
   if (genesGraficables.length === 0) {
     contenedor.hidden = true;
     vacio.hidden = false;
-    vacio.textContent = t("graficoVacio", idioma());
+    vacio.textContent = t("graficoVacio", idiomaActual());
     if (plotlyDisponible()) Plotly.purge("grafico");
     return;
   }
@@ -210,7 +213,7 @@ export function actualizarGrafico(genes, tipo) {
   if (!plotlyDisponible()) {
     contenedor.hidden = true;
     vacio.hidden = false;
-    vacio.textContent = t("graficoSinConexion", idioma());
+    vacio.textContent = t("graficoNoDisponible", idiomaActual());
     return;
   }
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Catálogo de genes</title>
+  <title data-i18n="titulo">Catálogo de genes</title>
 
   <meta name="description" content="Buscador de genes con enlaces a Ensembl y NCBI. Datos de MyGene.info.">
   <meta name="author" content="Tu nombre">
@@ -27,12 +27,12 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#resultados-titulo">Saltar a resultados</a>
+  <a class="skip-link" href="#resultados-titulo" data-i18n="saltarResultados">Saltar a resultados</a>
 
   <header>
     <h1 data-i18n="titulo">Catálogo de genes</h1>
     <p data-i18n="subtitulo">Busca un gen por símbolo o nombre. Datos de MyGene.info.</p>
-    <select id="idioma" aria-label="Idioma">
+    <select id="idioma" data-i18n-aria-label="idioma" aria-label="Idioma">
       <option value="es" selected>Español</option>
       <option value="en">English</option>
     </select>
@@ -44,18 +44,18 @@
       <form id="form-busqueda">
         <div class="campo">
           <label for="gen" data-i18n="simbolo">Símbolo o nombre:</label>
-          <input type="text" id="gen" name="gen" placeholder="Ejemplo: BRCA1" required>
+          <input type="text" id="gen" name="gen" data-i18n-placeholder="placeholderGen" placeholder="Ejemplo: BRCA1" required>
         </div>
 
         <div class="campo">
           <label for="especie" data-i18n="especie">Especie:</label>
           <select id="especie" name="especie">
-            <option value="human" selected>Humano (Homo sapiens)</option>
-            <option value="mouse">Ratón (Mus musculus)</option>
-            <option value="rat">Rata (Rattus norvegicus)</option>
-            <option value="zebrafish">Zebrafish (Danio rerio)</option>
-            <option value="fruitfly">Mosca (Drosophila melanogaster)</option>
-            <option value="yeast">Levadura (Saccharomyces cerevisiae)</option>
+            <option value="human" selected data-i18n="humano">Humano (Homo sapiens)</option>
+            <option value="mouse" data-i18n="raton">Ratón (Mus musculus)</option>
+            <option value="rat" data-i18n="rata">Rata (Rattus norvegicus)</option>
+            <option value="zebrafish" data-i18n="zebrafish">Zebrafish (Danio rerio)</option>
+            <option value="fruitfly" data-i18n="mosca">Mosca (Drosophila melanogaster)</option>
+            <option value="yeast" data-i18n="levadura">Levadura (Saccharomyces cerevisiae)</option>
           </select>
         </div>
 
@@ -73,15 +73,15 @@
           <legend data-i18n="filtros">Filtros (opcionales)</legend>
           <div class="campo">
             <label for="filtro-chr" data-i18n="cromosoma">Cromosoma:</label>
-            <input type="text" id="filtro-chr" name="filtro-chr" placeholder="Ej: 17">
+            <input type="text" id="filtro-chr" name="filtro-chr" data-i18n-placeholder="placeholderChr" placeholder="Ej: 17">
           </div>
           <div class="campo">
             <label for="filtro-desde" data-i18n="desde">Posición desde:</label>
-            <input type="number" id="filtro-desde" name="filtro-desde" placeholder="Ej: 43000000" min="0">
+            <input type="number" id="filtro-desde" name="filtro-desde" data-i18n-placeholder="placeholderDesde" placeholder="Ej: 43000000" min="0">
           </div>
           <div class="campo">
             <label for="filtro-hasta" data-i18n="hasta">Posición hasta:</label>
-            <input type="number" id="filtro-hasta" name="filtro-hasta" placeholder="Ej: 43200000" min="0">
+            <input type="number" id="filtro-hasta" name="filtro-hasta" data-i18n-placeholder="placeholderHasta" placeholder="Ej: 43200000" min="0">
           </div>
         </fieldset>
 
@@ -114,7 +114,7 @@
 
     <!-- Asistente IA -->
     <section aria-labelledby="asistente-titulo">
-      <h2 id="asistente-titulo" data-i18n="iaTitulo">Asistente IA</h2>
+      <h2 id="asistente-titulo" data-i18n="asistente">Asistente IA</h2>
 
       <p class="aviso-ia">
         <strong data-i18n="iaAvisoFuerte">Aviso:</strong>
@@ -126,30 +126,30 @@
 
       <form id="form-ia">
         <div class="campo">
-          <label for="pregunta-ia" data-i18n="iaPregunta">Pregunta en lenguaje natural:</label>
-          <textarea id="pregunta-ia" rows="3" data-i18n-placeholder="iaPlaceholder"
+          <label for="pregunta-ia" data-i18n="preguntaIA">Pregunta en lenguaje natural:</label>
+          <textarea id="pregunta-ia" rows="3" data-i18n-placeholder="placeholderIA"
             placeholder="Ej: Busca genes relacionados con reparación del ADN en humanos"></textarea>
         </div>
         <div class="acciones">
-          <button type="submit" data-i18n="iaPreguntar">Preguntar</button>
-          <button type="button" id="btn-ejemplo-ia" data-i18n="iaEjemplo">Ejemplo</button>
+          <button type="submit" data-i18n="preguntar">Preguntar</button>
+          <button type="button" id="btn-ejemplo-ia" data-i18n="ejemplo">Ejemplo</button>
         </div>
       </form>
 
       <div id="respuesta-ia" class="respuesta-ia" role="status" aria-live="polite"></div>
 
       <div id="acciones-ia" class="acciones-ia" hidden>
-        <button type="button" id="btn-buscar-ia" data-i18n="iaBuscar">Buscar estos genes</button>
+        <button type="button" id="btn-buscar-ia" data-i18n="buscarEstosGenes">Buscar estos genes</button>
       </div>
     </section>
 
     <section aria-labelledby="resultados-titulo">
       <h2 id="resultados-titulo" data-i18n="resultados">Resultados</h2>
       <table id="tabla-genes">
-        <caption>Genes encontrados</caption>
+        <caption data-i18n="captionTabla">Genes encontrados</caption>
         <thead>
           <tr>
-            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="symbol" data-i18n="colSímbolo">Símbolo</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="symbol" data-i18n="colSimbolo">Símbolo</button></th>
             <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="name" data-i18n="colNombre">Nombre</button></th>
             <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="alias" data-i18n="colAlias">Alias</button></th>
             <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="entrezgene" data-i18n="colEntrez">Entrez</button></th>
@@ -167,11 +167,11 @@
     </section>
 
     <!-- Gráficos -->
-    <section aria-labelledby="graficos-titulo">
-      <h2 id="graficos-titulo" data-i18n="graficosTitulo">Visualización</h2>
+    <section aria-labelledby="visualizacion-titulo">
+      <h2 id="visualizacion-titulo" data-i18n="visualizacion">Visualización</h2>
 
       <div class="graficos-controles">
-        <label for="tipo-grafico" data-i18n="graficoTipo">Tipo de gráfico:</label>
+        <label for="tipo-grafico" data-i18n="tipoGrafico">Tipo de gráfico:</label>
         <select id="tipo-grafico">
           <option value="cromosomas" selected data-i18n="graficoCromosomas">Distribución por cromosoma</option>
           <option value="posiciones" data-i18n="graficoPosiciones">Posición genómica</option>
@@ -188,8 +188,10 @@
 
   <footer>
     <p>
-      Datos: <a href="https://mygene.info/" target="_blank" rel="noopener noreferrer">MyGene.info</a> ·
-      Licencia <a href="LICENSE">CC BY 4.0</a> · Tu nombre
+      <span data-i18n="datos">Datos:</span>
+      <a href="https://mygene.info/" target="_blank" rel="noopener noreferrer">MyGene.info</a> ·
+      <span data-i18n="licencia">Licencia</span> <a href="LICENSE">CC BY 4.0</a> ·
+      <span data-i18n="autor">Tu nombre</span>
     </p>
   </footer>
 </body>

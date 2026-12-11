@@ -5,23 +5,11 @@
 // Modo real: si configuras ENDPOINT_IA con la URL del Worker (ver worker/),
 // las preguntas se envían allí. Si el backend falla, se usan las reglas.
 
+import { t } from "./i18n.js";
+
 const ENDPOINT_IA = "";
 
-export const AVISO_IA =
-  "La IA puede equivocarse. Verifica siempre los datos en NCBI o Ensembl.";
-
-const MENSAJES = {
-  es: {
-    vacia: "Escribe una pregunta para el asistente.",
-    sinRespuesta:
-      "No tengo una respuesta local para esa pregunta. Prueba con términos como «reparación del ADN», «BRCA», «TP53» o «EGFR». Para respuestas más completas, configura el backend IA."
-  },
-  en: {
-    vacia: "Type a question for the assistant.",
-    sinRespuesta:
-      "I don't have a local answer for that question. Try terms such as “DNA repair”, “BRCA”, “TP53” or “EGFR”. For fuller answers, configure the AI backend."
-  }
-};
+export const AVISO_IA = t("avisoIA", "es");
 
 // ---------- Reglas locales ----------
 
@@ -156,8 +144,6 @@ const REGLAS = [
 ];
 
 function respuestaLocal(pregunta, idioma) {
-  const mensajes = MENSAJES[idioma] || MENSAJES.es;
-
   for (const regla of REGLAS) {
     if (regla.patron.test(pregunta)) {
       return {
@@ -171,7 +157,7 @@ function respuestaLocal(pregunta, idioma) {
   }
 
   return {
-    respuesta: mensajes.sinRespuesta,
+    respuesta: t("sinRespuestaLocal", idioma),
     accion: null,
     fuente: "local"
   };
@@ -196,11 +182,9 @@ async function preguntarAlBackend(pregunta, idioma) {
 // ---------- Función principal ----------
 
 export async function preguntarIA(pregunta, idioma = "es") {
-  const mensajes = MENSAJES[idioma] || MENSAJES.es;
-
   if (!pregunta || !pregunta.trim()) {
     return {
-      respuesta: mensajes.vacia,
+      respuesta: t("escribePregunta", idioma),
       accion: null,
       fuente: "local"
     };

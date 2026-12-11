@@ -1,7 +1,11 @@
 export const traducciones = {
   es: {
+    // Cabecera
     titulo: "Catálogo de genes",
     subtitulo: "Busca un gen por símbolo o nombre. Datos de MyGene.info.",
+    idioma: "Idioma",
+
+    // Formulario
     buscar: "Buscar gen",
     simbolo: "Símbolo o nombre:",
     especie: "Especie:",
@@ -13,20 +17,23 @@ export const traducciones = {
     botonBuscar: "Buscar",
     botonCsv: "Descargar CSV",
     botonJson: "Descargar JSON",
+    placeholderGen: "Ejemplo: BRCA1",
+    placeholderChr: "Ej: 17",
+    placeholderDesde: "Ej: 43000000",
+    placeholderHasta: "Ej: 43200000",
+
+    // Especies
+    humano: "Humano (Homo sapiens)",
+    raton: "Ratón (Mus musculus)",
+    rata: "Rata (Rattus norvegicus)",
+    zebrafish: "Zebrafish (Danio rerio)",
+    mosca: "Mosca (Drosophila melanogaster)",
+    levadura: "Levadura (Saccharomyces cerevisiae)",
+
+    // Resultados
     resultados: "Resultados",
-    pagina: "Página",
-    anterior: "← Anterior",
-    siguiente: "Siguiente →",
-    historial: "Búsquedas recientes",
-    limpiarHistorial: "Limpiar historial",
-    historialVacio: "Aún no has hecho ninguna búsqueda.",
-    sinResultados: "No se encontraron genes para esa búsqueda.",
-    buscando: "Buscando…",
-    errorRed: "No hay conexión a Internet. Comprueba tu red.",
-    errorServidor: "El servidor respondió con un error.",
-    errorApi: "No se pudo contactar con la API.",
-    errorInesperado: "Ha ocurrido un error inesperado.",
-    colSímbolo: "Símbolo",
+    captionTabla: "Genes encontrados",
+    colSimbolo: "Símbolo",
     colNombre: "Nombre",
     colAlias: "Alias",
     colEntrez: "Entrez",
@@ -35,35 +42,93 @@ export const traducciones = {
     colTaxid: "Tax ID",
     colResumen: "Resumen",
     colEnlaces: "Enlaces",
-    iaTitulo: "Asistente IA",
+
+    // Estados
+    buscando: "Buscando…",
+    mostrando: "Mostrando {desde}–{hasta} de {total} resultado(s).",
+    mostrandoFiltrados:
+      "Mostrando {filtrados} de {total} resultados (filtros aplicados).",
+    mostrandoDescargados:
+      "Mostrando {desde}–{hasta} de {descargados} resultados descargados (de un total de {total} en MyGene.info).",
+    sinResultados: "No se encontraron genes para esa búsqueda.",
+    sinFiltros: "Ningún resultado coincide con los filtros.",
+    errorRed: "No hay conexión a Internet. Comprueba tu red.",
+    errorServidor: "El servidor respondió con un error: {detalle}",
+    errorApi:
+      "No se pudo contactar con la API. Puede ser un problema de CORS o de red.",
+    errorInesperado:
+      "Ha ocurrido un error inesperado. Revisa la consola.",
+    avisoDatosLocales:
+      "API no disponible. Mostrando {n} resultado(s) locales.",
+    escribeGen: "Escribe un símbolo o nombre de gen.",
+
+    // Paginación
+    pagina: "Página {actual} de {total}",
+    anterior: "← Anterior",
+    siguiente: "Siguiente →",
+
+    // Historial
+    historial: "Búsquedas recientes",
+    limpiarHistorial: "Limpiar historial",
+    historialVacio: "Aún no has hecho ninguna búsqueda.",
+    confirmarLimpiar: "¿Borrar todo el historial de búsquedas?",
+
+    // Asistente
+    asistente: "Asistente IA",
+    avisoIA:
+      "La IA puede equivocarse. Verifica siempre los datos en NCBI o Ensembl.",
     iaAvisoFuerte: "Aviso:",
     iaAvisoTexto: "La IA puede equivocarse. Verifica siempre los datos en",
     iaAvisoO: "o",
-    iaPregunta: "Pregunta en lenguaje natural:",
-    iaPlaceholder: "Ej: Busca genes relacionados con reparación del ADN en humanos",
-    iaPreguntar: "Preguntar",
-    iaEjemplo: "Ejemplo",
-    iaEjemploPregunta: "Busca genes relacionados con reparación del ADN en humanos",
-    iaBuscar: "Buscar estos genes",
-    iaSinPregunta: "Escribe una pregunta para el asistente.",
-    iaPensando: "Pensando…",
-    iaError: "No se pudo contactar con el asistente. Inténtalo de nuevo.",
-    graficosTitulo: "Visualización",
-    graficoTipo: "Tipo de gráfico:",
+    preguntaIA: "Pregunta en lenguaje natural:",
+    placeholderIA:
+      "Ej: Busca genes relacionados con reparación del ADN en humanos",
+    preguntar: "Preguntar",
+    ejemplo: "Ejemplo",
+    pensando: "Pensando…",
+    buscarEstosGenes: "Buscar estos genes",
+    buscarGenEn: 'Buscar "{termino}" en {especie}',
+    errorAsistente:
+      "No se pudo contactar con el asistente. Inténtalo de nuevo.",
+    escribePregunta: "Escribe una pregunta para el asistente.",
+    sinRespuestaLocal:
+      "No tengo una respuesta local para esa pregunta. Prueba con términos como «reparación del ADN», «BRCA», «TP53» o «EGFR». Para respuestas más completas, configura el backend IA.",
+    avisoBackend:
+      "El backend IA no está configurado. Usando modo demo local.",
+
+    // Gráficos
+    visualizacion: "Visualización",
+    tipoGrafico: "Tipo de gráfico:",
     graficoCromosomas: "Distribución por cromosoma",
     graficoPosiciones: "Posición genómica",
     graficoVacio: "Haz una búsqueda para ver los gráficos.",
-    graficoSinConexion: "Los gráficos necesitan conexión para cargar Plotly.",
     graficoAria: "Gráfico de los resultados de la búsqueda",
-    graficoCromosomasTitulo: "Distribución por cromosoma",
-    graficoPosicionesTitulo: "Posición genómica de los genes",
-    graficoEjeCromosoma: "Cromosoma",
-    graficoEjePosicion: "Posición (pb)",
-    graficoHoverGen: "gen(es)"
+    graficoNoDisponible:
+      "Plotly no está disponible. Los gráficos no se pueden mostrar.",
+    tituloGraficoCromosomas: "Distribución por cromosoma",
+    tituloGraficoPosiciones: "Posición genómica de los genes",
+    ejeCromosoma: "Cromosoma",
+    ejePosicion: "Posición (pb)",
+    hoverGen: "{simbolo}<br>{nombre}<br>chr{chr}:{posicion}",
+    hoverCromosoma: "gen(es)",
+
+    // Pie
+    datos: "Datos:",
+    licencia: "Licencia",
+    autor: "Tu nombre",
+
+    // Accesibilidad
+    saltarResultados: "Saltar a resultados",
+    cerrarAviso: "Cerrar aviso"
   },
+
   en: {
+    // Header
     titulo: "Gene catalog",
     subtitulo: "Search a gene by symbol or name. Data from MyGene.info.",
+    idioma: "Language",
+
+    // Form
     buscar: "Search gene",
     simbolo: "Symbol or name:",
     especie: "Species:",
@@ -75,20 +140,23 @@ export const traducciones = {
     botonBuscar: "Search",
     botonCsv: "Download CSV",
     botonJson: "Download JSON",
+    placeholderGen: "Example: BRCA1",
+    placeholderChr: "E.g.: 17",
+    placeholderDesde: "E.g.: 43000000",
+    placeholderHasta: "E.g.: 43200000",
+
+    // Species
+    humano: "Human (Homo sapiens)",
+    raton: "Mouse (Mus musculus)",
+    rata: "Rat (Rattus norvegicus)",
+    zebrafish: "Zebrafish (Danio rerio)",
+    mosca: "Fruit fly (Drosophila melanogaster)",
+    levadura: "Yeast (Saccharomyces cerevisiae)",
+
+    // Results
     resultados: "Results",
-    pagina: "Page",
-    anterior: "← Previous",
-    siguiente: "Next →",
-    historial: "Recent searches",
-    limpiarHistorial: "Clear history",
-    historialVacio: "You haven't searched yet.",
-    sinResultados: "No genes found for that search.",
-    buscando: "Searching…",
-    errorRed: "No Internet connection. Check your network.",
-    errorServidor: "The server responded with an error.",
-    errorApi: "Could not contact the API.",
-    errorInesperado: "An unexpected error occurred.",
-    colSímbolo: "Symbol",
+    captionTabla: "Genes found",
+    colSimbolo: "Symbol",
     colNombre: "Name",
     colAlias: "Alias",
     colEntrez: "Entrez",
@@ -97,34 +165,107 @@ export const traducciones = {
     colTaxid: "Tax ID",
     colResumen: "Summary",
     colEnlaces: "Links",
-    iaTitulo: "AI assistant",
+
+    // States
+    buscando: "Searching…",
+    mostrando: "Showing {desde}–{hasta} of {total} result(s).",
+    mostrandoFiltrados:
+      "Showing {filtrados} of {total} results (filters applied).",
+    mostrandoDescargados:
+      "Showing {desde}–{hasta} of {descargados} downloaded results (of {total} total in MyGene.info).",
+    sinResultados: "No genes found for that search.",
+    sinFiltros: "No results match the filters.",
+    errorRed: "No Internet connection. Check your network.",
+    errorServidor: "The server responded with an error: {detalle}",
+    errorApi:
+      "Could not contact the API. It may be a CORS or network issue.",
+    errorInesperado: "An unexpected error occurred. Check the console.",
+    avisoDatosLocales:
+      "API unavailable. Showing {n} local result(s).",
+    escribeGen: "Type a gene symbol or name.",
+
+    // Pagination
+    pagina: "Page {actual} of {total}",
+    anterior: "← Previous",
+    siguiente: "Next →",
+
+    // History
+    historial: "Recent searches",
+    limpiarHistorial: "Clear history",
+    historialVacio: "You haven't searched yet.",
+    confirmarLimpiar: "Delete all search history?",
+
+    // Assistant
+    asistente: "AI assistant",
+    avisoIA:
+      "AI can make mistakes. Always verify data on NCBI or Ensembl.",
     iaAvisoFuerte: "Disclaimer:",
     iaAvisoTexto: "AI can be wrong. Always verify data in",
     iaAvisoO: "or",
-    iaPregunta: "Ask in natural language:",
-    iaPlaceholder: "E.g.: Search genes related to DNA repair in humans",
-    iaPreguntar: "Ask",
-    iaEjemplo: "Example",
-    iaEjemploPregunta: "Search for genes related to DNA repair in humans",
-    iaBuscar: "Search these genes",
-    iaSinPregunta: "Type a question for the assistant.",
-    iaPensando: "Thinking…",
-    iaError: "Could not reach the assistant. Please try again.",
-    graficosTitulo: "Visualization",
-    graficoTipo: "Chart type:",
-    graficoCromosomas: "Chromosome distribution",
+    preguntaIA: "Question in natural language:",
+    placeholderIA:
+      "E.g.: Find genes related to DNA repair in humans",
+    preguntar: "Ask",
+    ejemplo: "Example",
+    pensando: "Thinking…",
+    buscarEstosGenes: "Search these genes",
+    buscarGenEn: 'Search "{termino}" in {especie}',
+    errorAsistente: "Could not contact the assistant. Try again.",
+    escribePregunta: "Type a question for the assistant.",
+    sinRespuestaLocal:
+      "I don't have a local answer for that question. Try terms like “DNA repair”, “BRCA”, “TP53” or “EGFR”. For fuller answers, configure the AI backend.",
+    avisoBackend: "AI backend not configured. Using local demo mode.",
+
+    // Charts
+    visualizacion: "Visualization",
+    tipoGrafico: "Chart type:",
+    graficoCromosomas: "Distribution by chromosome",
     graficoPosiciones: "Genomic position",
     graficoVacio: "Run a search to see the charts.",
-    graficoSinConexion: "Charts need a connection to load Plotly.",
-    graficoAria: "Chart of the search results",
-    graficoCromosomasTitulo: "Chromosome distribution",
-    graficoPosicionesTitulo: "Genomic position of genes",
-    graficoEjeCromosoma: "Chromosome",
-    graficoEjePosicion: "Position (bp)",
-    graficoHoverGen: "gene(s)"
+    graficoAria: "Chart of search results",
+    graficoNoDisponible:
+      "Plotly is not available. Charts cannot be shown.",
+    tituloGraficoCromosomas: "Distribution by chromosome",
+    tituloGraficoPosiciones: "Genomic position of genes",
+    ejeCromosoma: "Chromosome",
+    ejePosicion: "Position (bp)",
+    hoverGen: "{simbolo}<br>{nombre}<br>chr{chr}:{posicion}",
+    hoverCromosoma: "gene(s)",
+
+    // Footer
+    datos: "Data:",
+    licencia: "License",
+    autor: "Your name",
+
+    // Accessibility
+    saltarResultados: "Skip to results",
+    cerrarAviso: "Close notice"
   }
 };
 
-export function t(clave, idioma = "es") {
-  return traducciones[idioma]?.[clave] || traducciones.es[clave] || clave;
+export function t(clave, idioma = "es", params = {}) {
+  const plantilla =
+    traducciones[idioma]?.[clave] || traducciones.es[clave] || clave;
+  return plantilla.replace(/\{(\w+)\}/g, (_, k) =>
+    params[k] !== undefined ? params[k] : `{${k}}`
+  );
+}
+
+export function idiomaActual() {
+  return localStorage.getItem("idioma") || "es";
+}
+
+export function formatearNumero(n, idioma = idiomaActual()) {
+  // "always" fuerza el separador de miles también en números de 4 cifras,
+  // que es lo que se espera en el contexto de posiciones y recuentos.
+  return new Intl.NumberFormat(idioma === "en" ? "en-US" : "es-ES", {
+    useGrouping: "always"
+  }).format(n);
+}
+
+export function formatearFecha(fecha, idioma = idiomaActual()) {
+  return new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-ES", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(fecha));
 }

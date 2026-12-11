@@ -95,7 +95,7 @@ test("ortólogo de TP53 en ratón propone Trp53 en mouse", async ({ page }) => {
 
   await expect(page.locator("#respuesta-ia")).toContainText("Trp53", { timeout: 10000 });
   await expect(page.locator("#btn-buscar-ia")).toContainText("Trp53");
-  await expect(page.locator("#btn-buscar-ia")).toContainText("mouse");
+  await expect(page.locator("#btn-buscar-ia")).toContainText("Ratón");
 });
 
 test("En ratón, ¿cuál es el ortólogo de TP53? propone Trp53 en mouse", async ({ page }) => {
@@ -105,7 +105,7 @@ test("En ratón, ¿cuál es el ortólogo de TP53? propone Trp53 en mouse", async
 
   await expect(page.locator("#respuesta-ia")).toContainText("Trp53", { timeout: 10000 });
   await expect(page.locator("#btn-buscar-ia")).toContainText("Trp53");
-  await expect(page.locator("#btn-buscar-ia")).toContainText("mouse");
+  await expect(page.locator("#btn-buscar-ia")).toContainText("Ratón");
 });
 
 test("reparación del ADN propone DNA repair en human", async ({ page }) => {
@@ -115,7 +115,7 @@ test("reparación del ADN propone DNA repair en human", async ({ page }) => {
 
   await expect(page.locator("#respuesta-ia")).toContainText("BRCA1", { timeout: 10000 });
   await expect(page.locator("#btn-buscar-ia")).toContainText("DNA repair");
-  await expect(page.locator("#btn-buscar-ia")).toContainText("human");
+  await expect(page.locator("#btn-buscar-ia")).toContainText("Humano");
 });
 
 test("Háblame del ratón propone Trp53 en mouse", async ({ page }) => {

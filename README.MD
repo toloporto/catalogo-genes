@@ -31,7 +31,6 @@ https://toloporto.github.io/catalogo-genes/
 
 - HTML5 semántico
 - CSS con variables, Flexbox y `prefers-color-scheme`
-
 - JavaScript (módulos ES) con `fetch`
 - API REST de MyGene.info
 - Service Worker y Web App Manifest (PWA)
@@ -250,6 +249,26 @@ Puedes cambiar de gráfico con el selector «Tipo de gráfico».
 Plotly se carga desde su CDN (`cdn.plot.ly`). Si no hay conexión y el script no
 está disponible, la sección muestra un aviso y el resto de la aplicación sigue
 funcionando con normalidad.
+
+## Internacionalización
+
+La app está disponible en español e inglés:
+
+- Selector de idioma en la cabecera, sin recargar la página.
+- Todos los textos, fijos y dinámicos, se traducen: formulario, estados,
+  errores, avisos, paginación, historial, asistente y gráficos.
+- Los mensajes con cantidades interpolan parámetros (`{desde}`, `{total}`…) y
+  los números se formatean según el idioma (`1.234` en español, `1,234` en
+  inglés).
+- Las fechas del historial se formatean con el formato local del idioma en el
+  texto emergente de cada búsqueda.
+- La preferencia se guarda en `localStorage`.
+
+Para añadir un idioma nuevo:
+
+1. Añade un bloque en `traducciones` de `i18n.js`.
+2. Añade una opción al selector `#idioma` de `index.html`.
+3. Traduce todas las claves del bloque.
 
 ## Licencia
 

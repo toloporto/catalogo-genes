@@ -20,6 +20,7 @@ https://toloporto.github.io/catalogo-genes/
 - Internacionalización español/inglés.
 - Asistente IA en lenguaje natural: reglas locales sin coste y backend opcional en Cloudflare Workers (OpenAI o Gemini).
 - Modo oscuro automático según `prefers-color-scheme`.
+- PWA instalable con funcionamiento offline.
 - Datos locales de respaldo si la API falla.
 - Accesibilidad: skip link, `aria-sort`, filas navegables y foco visible.
 - Tests unitarios (Vitest) y E2E (Playwright).
@@ -31,6 +32,7 @@ https://toloporto.github.io/catalogo-genes/
 - CSS con variables, Flexbox y `prefers-color-scheme`
 - JavaScript (módulos ES) con `fetch`
 - API REST de MyGene.info
+- Service Worker y Web App Manifest (PWA)
 - Cloudflare Workers (asistente IA opcional)
 - Vitest y Playwright
 - GitHub Actions y GitHub Pages
@@ -40,6 +42,12 @@ https://toloporto.github.io/catalogo-genes/
 ```text
 catalogo-genes/
 ├── index.html
+├── manifest.json
+├── sw.js
+├── iconos/
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   └── icon-maskable-512.png
 ├── estilos.css
 ├── app.js
 ├── ia.js
@@ -185,6 +193,41 @@ ORIGEN_PERMITIDO = "https://toloporto.github.io"
 ### Aviso
 
 La IA puede equivocarse. Verifica siempre los datos en NCBI o Ensembl.
+
+## PWA
+
+El catálogo es una Progressive Web App:
+
+- Instalable en escritorio y móvil.
+- Funciona offline con los datos locales de respaldo.
+- Cachea los archivos estáticos con un service worker.
+- Incluye iconos en varios tamaños, incluido uno maskable para Android.
+
+### Probar la instalación
+
+1. Abre `https://toloporto.github.io/catalogo-genes/` en Chrome o Edge.
+2. En la barra de direcciones, pulsa el icono de instalación (o menú → «Instalar Catálogo de genes»).
+3. La app se abrirá en modo standalone, sin barra de navegador.
+4. En móvil, puedes añadirla a la pantalla de inicio.
+
+### Probar offline
+
+1. Abre la app en Chrome/Edge.
+2. Abre DevTools → **Application** → **Service Workers**.
+3. Marca **Offline** en la pestaña **Network**.
+4. Recarga la página.
+5. Debería cargar desde caché.
+6. Busca un gen: si la API falla, debería usar los datos locales.
+
+### Estructura
+
+- `manifest.json`: metadatos de la PWA.
+- `sw.js`: service worker.
+- `iconos/`: iconos en varios tamaños.
+
+### Nota
+
+El service worker solo funciona en `https://` o `http://localhost`. No funciona con `file://`.
 
 ## Licencia
 

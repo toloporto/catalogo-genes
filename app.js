@@ -708,3 +708,18 @@ btnBuscarIA.addEventListener("click", () => {
 
   document.getElementById("resultados-titulo").scrollIntoView({ behavior: "smooth" });
 });
+
+// ---------- Service Worker ----------
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then((registro) => {
+        console.log("Service Worker registrado:", registro.scope);
+      })
+      .catch((error) => {
+        console.warn("No se pudo registrar el Service Worker:", error);
+      });
+  });
+}

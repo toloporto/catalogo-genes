@@ -1,3 +1,71 @@
+:root {
+  --color-principal: #005a9c;
+  --color-fondo: #f7f9fc;
+  --color-superficie: #ffffff;
+  --color-texto: #222222;
+  --color-borde: #d0d7de;
+  --color-error: #b00020;
+  --color-aviso: #7a5c00;
+  --color-texto-secundario: #555;
+  --color-fondo-tabla-cabecera: rgba(0, 90, 156, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-principal: #4da3ff;
+    --color-fondo: #0f1115;
+    --color-superficie: #1a1d23;
+    --color-texto: #e6e6e6;
+    --color-borde: #2d333b;
+    --color-error: #ff6b6b;
+    --color-aviso: #ffcc66;
+    --color-texto-secundario: #b0b0b0;
+    --color-fondo-tabla-cabecera: rgba(77, 163, 255, 0.15);
+  }
+
+  body {
+    background: var(--color-fondo);
+    color: var(--color-texto);
+  }
+
+  header {
+    background: var(--color-principal);
+    color: #0f1115;
+  }
+
+  section {
+    background: var(--color-superficie);
+  }
+
+  input[type="text"],
+  select,
+  button {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+    border-color: var(--color-borde);
+  }
+
+  th {
+    background: var(--color-fondo-tabla-cabecera);
+  }
+
+  td.resumen {
+    color: var(--color-texto-secundario);
+  }
+
+  footer {
+    color: var(--color-texto-secundario);
+  }
+
+  #estado {
+    color: var(--color-texto-secundario);
+  }
+
+  .historial-vacio {
+    color: var(--color-texto-secundario);
+  }
+}
+
 /* Paginación */
 .paginacion {
   display: flex;
@@ -57,13 +125,21 @@
 }
 
 .historial button:hover {
-  background: rgba(0, 90, 156, 0.08);
+  background: var(--color-fondo-tabla-cabecera);
 }
 
 .historial-vacio {
   margin-top: 1rem;
-  color: #777;
+  color: var(--color-texto-secundario);
   font-style: italic;
+}
+
+#estado.error {
+  color: var(--color-error);
+}
+
+#estado.aviso {
+  color: var(--color-aviso);
 }
 
 #btn-limpiar-historial {

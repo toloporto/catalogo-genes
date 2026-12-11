@@ -18,6 +18,7 @@ https://toloporto.github.io/catalogo-genes/
 - Historial de búsquedas con `localStorage`.
 - Exportación a CSV y JSON de los resultados filtrados.
 - Internacionalización español/inglés.
+- Modo oscuro automático según `prefers-color-scheme`.
 - Datos locales de respaldo si la API falla.
 - Accesibilidad: skip link, `aria-sort`, filas navegables y foco visible.
 - Tests unitarios (Vitest) y E2E (Playwright).
@@ -26,7 +27,7 @@ https://toloporto.github.io/catalogo-genes/
 ## Tecnologías
 
 - HTML5 semántico
-- CSS con Flexbox y variables
+- CSS con variables, Flexbox y `prefers-color-scheme`
 - JavaScript (módulos ES) con `fetch`
 - API REST de MyGene.info
 - Vitest y Playwright

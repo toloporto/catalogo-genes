@@ -76,3 +76,12 @@ test("guarda y recupera del historial", async ({ page }) => {
   await page.reload();
   await expect(page.locator("#historial li").first()).toContainText("TP53");
 });
+
+test("aplica modo oscuro con prefers-color-scheme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  const bg = await page.evaluate(() =>
+    getComputedStyle(document.body).backgroundColor
+  );
+  expect(bg).toBe("rgb(15, 17, 21)");
+});

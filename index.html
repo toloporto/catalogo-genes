@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo de genes humanos</title>
+  <meta name="description" content="Buscador de genes humanos con enlaces a Ensembl y NCBI.">
+  <meta name="author" content="Tu nombre">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Catálogo de genes humanos</h1>
+    <p>Busca un gen por símbolo o nombre. Los datos se obtienen de MyGene.info.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="buscador-titulo">
+      <h2 id="buscador-titulo">Buscar gen</h2>
+      <form id="form-busqueda">
+        <label for="gen">Símbolo o nombre del gen:</label>
+        <input type="text" id="gen" name="gen" placeholder="Ejemplo: BRCA1" required>
+        <button type="submit">Buscar</button>
+      </form>
+      <p id="estado" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-labelledby="resultados-titulo">
+      <h2 id="resultados-titulo">Resultados</h2>
+      <table id="tabla-genes">
+        <caption>Genes encontrados</caption>
+        <thead>
+          <tr>
+            <th scope="col">Símbolo</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Entrez</th>
+            <th scope="col">Ensembl</th>
+            <th scope="col">Enlaces</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Aquí se insertarán las filas -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>Datos: MyGene.info · Licencia CC BY 4.0 · Tu nombre</p>
+  </footer>
+</body>
+</html>

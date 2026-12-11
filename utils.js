@@ -2,7 +2,12 @@ export function formatearPosicion(pos) {
   if (!pos) return "—";
   const p = Array.isArray(pos) ? pos[0] : pos;
   if (!p || !p.chr) return "—";
-  return `chr${p.chr}:${p.start}-${p.end}`;
+
+  const chr = String(p.chr);
+  const esCromosoma = /^(?:\d+|[XYM]|MT)$/i.test(chr);
+  const prefijo = esCromosoma ? "chr" : "";
+
+  return `${prefijo}${chr}:${p.start}-${p.end}`;
 }
 
 export function valorOrdenable(gen, campo) {

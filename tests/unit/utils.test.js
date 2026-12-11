@@ -15,6 +15,17 @@ describe("formatearPosicion", () => {
   it("usa el primer elemento si es un array", () => {
     expect(formatearPosicion([{ chr: "1", start: 1, end: 2 }])).toBe("chr1:1-2");
   });
+
+  it("añade chr solo a cromosomas", () => {
+    expect(formatearPosicion({ chr: "17", start: 1, end: 2 })).toBe("chr17:1-2");
+    expect(formatearPosicion({ chr: "X", start: 1, end: 2 })).toBe("chrX:1-2");
+    expect(formatearPosicion({ chr: "MT", start: 1, end: 2 })).toBe("chrMT:1-2");
+  });
+
+  it("no añade chr a contigs o scaffolds", () => {
+    expect(formatearPosicion({ chr: "QGOO01036689.1", start: 1, end: 2 })).toBe("QGOO01036689.1:1-2");
+    expect(formatearPosicion({ chr: "FNWR01000068.1", start: 1, end: 2 })).toBe("FNWR01000068.1:1-2");
+  });
 });
 
 describe("valorOrdenable", () => {

@@ -85,3 +85,58 @@ test("aplica modo oscuro con prefers-color-scheme", async ({ page }) => {
   );
   expect(bg).toBe("rgb(15, 17, 21)");
 });
+
+// ---------- Asistente IA ----------
+
+test("ortólogo de TP53 en ratón propone Trp53 en mouse", async ({ page }) => {
+  await page.goto("/");
+  await page.fill("#pregunta-ia", "ortólogo de TP53 en ratón");
+  await page.click('#form-ia button[type="submit"]');
+
+  await expect(page.locator("#respuesta-ia")).toContainText("Trp53", { timeout: 10000 });
+  await expect(page.locator("#btn-buscar-ia")).toContainText("Trp53");
+  await expect(page.locator("#btn-buscar-ia")).toContainText("mouse");
+});
+
+test("En ratón, ¿cuál es el ortólogo de TP53? propone Trp53 en mouse", async ({ page }) => {
+  await page.goto("/");
+  await page.fill("#pregunta-ia", "En ratón, ¿cuál es el ortólogo de TP53?");
+  await page.click('#form-ia button[type="submit"]');
+
+  await expect(page.locator("#respuesta-ia")).toContainText("Trp53", { timeout: 10000 });
+  await expect(page.locator("#btn-buscar-ia")).toContainText("Trp53");
+  await expect(page.locator("#btn-buscar-ia")).toContainText("mouse");
+});
+
+test("reparación del ADN propone DNA repair en human", async ({ page }) => {
+  await page.goto("/");
+  await page.fill("#pregunta-ia", "genes de reparación del ADN");
+  await page.click('#form-ia button[type="submit"]');
+
+  await expect(page.locator("#respuesta-ia")).toContainText("BRCA1", { timeout: 10000 });
+  await expect(page.locator("#btn-buscar-ia")).toContainText("DNA repair");
+  await expect(page.locator("#btn-buscar-ia")).toContainText("human");
+});
+
+test("Háblame del ratón propone Trp53 en mouse", async ({ page }) => {
+  await page.goto("/");
+  await page.fill("#pregunta-ia", "Háblame del ratón");
+  await page.click('#form-ia button[type="submit"]');
+
+  await expect(page.locator("#respuesta-ia")).toContainText("Trp53", { timeout: 10000 });
+  await expect(page.locator("#btn-buscar-ia")).toContainText("Trp53");
+});
+
+test("Pulsar Buscar estos genes ejecuta la búsqueda", async ({ page }) => {
+  await page.goto("/");
+  await page.fill("#pregunta-ia", "ortólogo de TP53 en ratón");
+  await page.click('#form-ia button[type="submit"]');
+
+  await expect(page.locator("#btn-buscar-ia")).toBeVisible({ timeout: 10000 });
+  await page.click("#btn-buscar-ia");
+
+  await expect(page.locator("#gen")).toHaveValue("Trp53");
+  await expect(page.locator("#especie")).toHaveValue("mouse");
+  await expect(page.locator("#estado")).toContainText("Mostrando", { timeout: 15000 });
+  await expect(page.locator("#tabla-genes tbody tr").first()).toBeVisible();
+});

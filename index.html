@@ -104,6 +104,37 @@
       <p id="historial-vacio" class="historial-vacio" data-i18n="historialVacio">Aún no has hecho ninguna búsqueda.</p>
     </section>
 
+    <!-- Asistente IA -->
+    <section aria-labelledby="asistente-titulo">
+      <h2 id="asistente-titulo" data-i18n="iaTitulo">Asistente IA</h2>
+
+      <p class="aviso-ia">
+        <strong data-i18n="iaAvisoFuerte">Aviso:</strong>
+        <span data-i18n="iaAvisoTexto">La IA puede equivocarse. Verifica siempre los datos en</span>
+        <a href="https://www.ncbi.nlm.nih.gov/gene/" target="_blank" rel="noopener noreferrer">NCBI</a>
+        <span data-i18n="iaAvisoO">o</span>
+        <a href="https://www.ensembl.org/" target="_blank" rel="noopener noreferrer">Ensembl</a>.
+      </p>
+
+      <form id="form-ia">
+        <div class="campo">
+          <label for="pregunta-ia" data-i18n="iaPregunta">Pregunta en lenguaje natural:</label>
+          <textarea id="pregunta-ia" rows="3" data-i18n-placeholder="iaPlaceholder"
+            placeholder="Ej: Busca genes relacionados con reparación del ADN en humanos"></textarea>
+        </div>
+        <div class="acciones">
+          <button type="submit" data-i18n="iaPreguntar">Preguntar</button>
+          <button type="button" id="btn-ejemplo-ia" data-i18n="iaEjemplo">Ejemplo</button>
+        </div>
+      </form>
+
+      <div id="respuesta-ia" class="respuesta-ia" role="status" aria-live="polite"></div>
+
+      <div id="acciones-ia" class="acciones-ia" hidden>
+        <button type="button" id="btn-buscar-ia" data-i18n="iaBuscar">Buscar estos genes</button>
+      </div>
+    </section>
+
     <section aria-labelledby="resultados-titulo">
       <h2 id="resultados-titulo" data-i18n="resultados">Resultados</h2>
       <table id="tabla-genes">

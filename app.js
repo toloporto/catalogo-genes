@@ -1,4 +1,5 @@
 import { t } from "./i18n.js";
+import { preguntarIA } from "./ia.js";
 import { formatearPosicion, valorOrdenable } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
@@ -627,6 +628,9 @@ function aplicarIdioma(idioma) {
     const clave = el.dataset.i18n;
     el.textContent = t(clave, idioma);
   });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder, idioma);
+  });
   localStorage.setItem("idioma", idioma);
 }
 
@@ -642,3 +646,65 @@ aplicarIdioma(idiomaGuardado);
 
 renderHistorial();
 inicializarDesdeURL(true);
+
+// ---------- Asistente IA ----------
+
+const formIA = document.getElementById("form-ia");
+const preguntaIA = document.getElementById("pregunta-ia");
+const respuestaIA = document.getElementById("respuesta-ia");
+const accionesIA = document.getElementById("acciones-ia");
+const btnBuscarIA = document.getElementById("btn-buscar-ia");
+const btnEjemploIA = document.getElementById("btn-ejemplo-ia");
+
+let ultimaAccionIA = null;
+
+btnEjemploIA.addEventListener("click", () => {
+  preguntaIA.value = t("iaEjemploPregunta", idiomaActual);
+  preguntaIA.focus();
+});
+
+formIA.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+
+  const pregunta = preguntaIA.value.trim();
+  if (!pregunta) {
+    respuestaIA.textContent = t("iaSinPregunta", idiomaActual);
+    accionesIA.hidden = true;
+    return;
+  }
+
+  respuestaIA.textContent = t("iaPensando", idiomaActual);
+  accionesIA.hidden = true;
+
+  try {
+    const datos = await preguntarIA(pregunta, idiomaActual);
+    respuestaIA.textContent = datos.respuesta;
+    ultimaAccionIA = datos;
+
+    if (datos.accion === "buscar" && datos.termino) {
+      accionesIA.hidden = false;
+      btnBuscarIA.textContent =
+        `${t("iaBuscar", idiomaActual)}: «${datos.termino}» (${datos.especie})`;
+    }
+  } catch (error) {
+    console.error(error);
+    respuestaIA.textContent = t("iaError", idiomaActual);
+  }
+});
+
+btnBuscarIA.addEventListener("click", () => {
+  if (!ultimaAccionIA || !ultimaAccionIA.termino) return;
+
+  const termino = ultimaAccionIA.termino;
+  const especie = ultimaAccionIA.especie || "human";
+
+  inputGen.value = termino;
+  selectEspecie.value = especie;
+  paginaActual = 0;
+  ultimaBusqueda = { termino, especie };
+
+  añadirAlHistorial(termino, especie);
+  buscar(termino, especie, 0);
+
+  document.getElementById("resultados-titulo").scrollIntoView({ behavior: "smooth" });
+});

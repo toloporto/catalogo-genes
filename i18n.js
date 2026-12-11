@@ -34,7 +34,20 @@ export const traducciones = {
     colPosicion: "Posición",
     colTaxid: "Tax ID",
     colResumen: "Resumen",
-    colEnlaces: "Enlaces"
+    colEnlaces: "Enlaces",
+    iaTitulo: "Asistente IA",
+    iaAvisoFuerte: "Aviso:",
+    iaAvisoTexto: "La IA puede equivocarse. Verifica siempre los datos en",
+    iaAvisoO: "o",
+    iaPregunta: "Pregunta en lenguaje natural:",
+    iaPlaceholder: "Ej: Busca genes relacionados con reparación del ADN en humanos",
+    iaPreguntar: "Preguntar",
+    iaEjemplo: "Ejemplo",
+    iaEjemploPregunta: "Busca genes relacionados con reparación del ADN en humanos",
+    iaBuscar: "Buscar estos genes",
+    iaSinPregunta: "Escribe una pregunta para el asistente.",
+    iaPensando: "Pensando…",
+    iaError: "No se pudo contactar con el asistente. Inténtalo de nuevo."
   },
   en: {
     titulo: "Gene catalog",
@@ -71,7 +84,20 @@ export const traducciones = {
     colPosicion: "Position",
     colTaxid: "Tax ID",
     colResumen: "Summary",
-    colEnlaces: "Links"
+    colEnlaces: "Links",
+    iaTitulo: "AI assistant",
+    iaAvisoFuerte: "Disclaimer:",
+    iaAvisoTexto: "AI can be wrong. Always verify data in",
+    iaAvisoO: "or",
+    iaPregunta: "Ask in natural language:",
+    iaPlaceholder: "E.g.: Search genes related to DNA repair in humans",
+    iaPreguntar: "Ask",
+    iaEjemplo: "Example",
+    iaEjemploPregunta: "Search for genes related to DNA repair in humans",
+    iaBuscar: "Search these genes",
+    iaSinPregunta: "Type a question for the assistant.",
+    iaPensando: "Thinking…",
+    iaError: "Could not reach the assistant. Please try again."
   }
 };
 

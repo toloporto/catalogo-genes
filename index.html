@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Catálogo de genes</title>
 
-  <!-- Metadatos SEO y redes sociales -->
   <meta name="description" content="Buscador de genes con enlaces a Ensembl y NCBI. Datos de MyGene.info.">
   <meta name="author" content="Tu nombre">
   <meta property="og:title" content="Catálogo de genes">
@@ -15,13 +14,8 @@
   <meta property="og:image" content="favicon.svg">
   <meta name="twitter:card" content="summary">
 
-  <!-- Favicon -->
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-
-  <!-- Estilos -->
   <link rel="stylesheet" href="estilos.css">
-
-  <!-- Script -->
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -52,7 +46,7 @@
         </div>
 
         <div class="campo">
-          <label for="limite">Resultados:</label>
+          <label for="limite">Resultados por página:</label>
           <select id="limite" name="limite">
             <option value="5">5</option>
             <option value="10" selected>10</option>
@@ -68,6 +62,23 @@
       </form>
 
       <p id="estado" role="status" aria-live="polite"></p>
+
+      <!-- Paginación -->
+      <nav id="paginacion" class="paginacion" aria-label="Paginación de resultados" hidden>
+        <button type="button" id="btn-anterior">← Anterior</button>
+        <span id="info-pagina">Página 1</span>
+        <button type="button" id="btn-siguiente">Siguiente →</button>
+      </nav>
+    </section>
+
+    <!-- Historial de búsquedas -->
+    <section aria-labelledby="historial-titulo">
+      <div class="historial-cabecera">
+        <h2 id="historial-titulo">Búsquedas recientes</h2>
+        <button type="button" id="btn-limpiar-historial">Limpiar historial</button>
+      </div>
+      <ul id="historial" class="historial"></ul>
+      <p id="historial-vacio" class="historial-vacio">Aún no has hecho ninguna búsqueda.</p>
     </section>
 
     <section aria-labelledby="resultados-titulo">

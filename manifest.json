@@ -1,7 +1,7 @@
 {
   "name": "Catálogo de genes",
   "short_name": "Genes",
-  "description": "Buscador de genes con enlaces a Ensembl y NCBI. Datos de MyGene.info.",
+  "description": "Busca genes en seis especies, filtra y visualiza resultados, expórtalos a CSV o JSON y accede a NCBI y Ensembl. Datos de MyGene.info.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -11,6 +11,15 @@
   "lang": "es",
   "dir": "ltr",
   "categories": ["education", "science", "productivity"],
+  "screenshots": [
+    {
+      "src": "imagenes/captura.png",
+      "sizes": "1440x1000",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Buscador del Catálogo de genes"
+    }
+  ],
   "icons": [
     {
       "src": "iconos/icon-192.png",

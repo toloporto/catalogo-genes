@@ -1,13 +1,22 @@
 # Catálogo de genes
 
 [![Tests](https://github.com/toloporto/catalogo-genes/actions/workflows/test.yml/badge.svg)](https://github.com/toloporto/catalogo-genes/actions/workflows/test.yml)
+[![Demo en línea](https://img.shields.io/badge/demo-en%20l%C3%ADnea-00796b)](https://toloporto.github.io/catalogo-genes/)
+[![Licencia CC BY 4.0](https://img.shields.io/badge/licencia-CC%20BY%204.0-blue)](LICENSE)
 
-Buscador web de genes que consulta la API pública de
-[MyGene.info](https://mygene.info/) y muestra enlaces a NCBI y Ensembl.
+![Catálogo de genes: buscador de genes en seis especies](imagenes/social-preview.png)
+
+Buscador web de genes en **seis especies** que consulta la API pública de
+[MyGene.info](https://mygene.info/), permite filtrar, visualizar y exportar
+resultados, y muestra enlaces a NCBI y Ensembl.
 
 ## Demo
 
-https://toloporto.github.io/catalogo-genes/
+**[Probar el Catálogo de genes](https://toloporto.github.io/catalogo-genes/)**
+
+Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-genes/?gen=BRCA1&especie=human)
+
+![Captura de pantalla del Catálogo de genes](imagenes/captura.png)
 
 ## Características
 
@@ -51,6 +60,9 @@ catalogo-genes/
 │   ├── icon-192.png
 │   ├── icon-512.png
 │   └── icon-maskable-512.png
+├── imagenes/
+│   ├── captura.png
+│   └── social-preview.png
 ├── estilos.css
 ├── app.js
 ├── graficos.js

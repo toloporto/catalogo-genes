@@ -5,14 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="titulo">Catálogo de genes</title>
 
-  <meta name="description" content="Buscador de genes con enlaces a Ensembl y NCBI. Datos de MyGene.info.">
-  <meta name="author" content="Tu nombre">
+  <meta name="description" content="Busca genes en humano, ratón, rata, zebrafish, mosca y levadura. Filtra, visualiza y exporta resultados con enlaces a NCBI y Ensembl. Datos de MyGene.info.">
+  <meta name="author" content="toloporto">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://toloporto.github.io/catalogo-genes/">
+  <meta property="og:site_name" content="Catálogo de genes">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:title" content="Catálogo de genes">
-  <meta property="og:description" content="Busca genes por símbolo o nombre y obtén enlaces a Ensembl y NCBI.">
+  <meta property="og:description" content="Busca genes en seis especies, filtra y visualiza resultados, expórtalos a CSV o JSON y accede a NCBI y Ensembl.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://toloporto.github.io/catalogo-genes/">
-  <meta property="og:image" content="favicon.svg">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://toloporto.github.io/catalogo-genes/imagenes/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Catálogo de genes: buscador de genes en seis especies con datos de MyGene.info">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Catálogo de genes">
+  <meta name="twitter:description" content="Busca genes en seis especies, visualiza resultados y expórtalos a CSV o JSON.">
+  <meta name="twitter:image" content="https://toloporto.github.io/catalogo-genes/imagenes/social-preview.png">
+  <meta name="twitter:image:alt" content="Catálogo de genes: buscador de genes en seis especies con datos de MyGene.info">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Catálogo de genes",
+    "url": "https://toloporto.github.io/catalogo-genes/",
+    "description": "Buscador web de genes en seis especies con filtros, visualización, exportación CSV/JSON y enlaces a NCBI y Ensembl.",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "inLanguage": ["es", "en"],
+    "isAccessibleForFree": true,
+    "author": {
+      "@type": "Person",
+      "name": "toloporto",
+      "url": "https://github.com/toloporto"
+    },
+    "license": "https://creativecommons.org/licenses/by/4.0/"
+  }
+  </script>
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
@@ -29,13 +60,28 @@
 <body>
   <a class="skip-link" href="#resultados-titulo" data-i18n="saltarResultados">Saltar a resultados</a>
 
-  <header>
-    <h1 data-i18n="titulo">Catálogo de genes</h1>
-    <p data-i18n="subtitulo">Busca un gen por símbolo o nombre. Datos de MyGene.info.</p>
-    <select id="idioma" data-i18n-aria-label="idioma" aria-label="Idioma">
-      <option value="es" selected lang="es">Español</option>
-      <option value="en" lang="en">English</option>
-    </select>
+  <header class="cabecera">
+    <div class="cabecera-contenido">
+      <div class="cabecera-texto">
+        <p class="cabecera-etiqueta" data-i18n="etiquetaCabecera">Datos abiertos · MyGene.info</p>
+        <h1 data-i18n="titulo">Catálogo de genes</h1>
+        <p class="subtitulo" data-i18n="subtitulo">Busca un gen por símbolo o nombre. Datos de MyGene.info.</p>
+        <ul class="ventajas" aria-label="Características principales">
+          <li data-i18n="ventajaEspecies">6 especies</li>
+          <li data-i18n="ventajaExportacion">Exportación CSV/JSON</li>
+          <li data-i18n="ventajaGraficos">Gráficos interactivos</li>
+          <li data-i18n="ventajaPwa">PWA con uso offline</li>
+        </ul>
+      </div>
+      <div class="cabecera-acciones">
+        <select id="idioma" data-i18n-aria-label="idioma" aria-label="Idioma">
+          <option value="es" selected lang="es">Español</option>
+          <option value="en" lang="en">English</option>
+        </select>
+        <a class="enlace-cabecera" href="https://github.com/toloporto/catalogo-genes" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="enlace-cabecera" href="https://twitter.com/intent/tweet?text=Cat%C3%A1logo%20de%20genes%3A%20buscador%20de%20genes%20en%20seis%20especies&url=https%3A%2F%2Ftoloporto.github.io%2Fcatalogo-genes%2F" target="_blank" rel="noopener noreferrer" data-i18n="compartir">Compartir</a>
+      </div>
+    </div>
   </header>
 
   <main>
@@ -145,6 +191,7 @@
 
     <section aria-labelledby="resultados-titulo">
       <h2 id="resultados-titulo" tabindex="-1" data-i18n="resultados">Resultados</h2>
+      <div class="tabla-contenedor">
       <table id="tabla-genes">
         <caption data-i18n="captionTabla">Genes encontrados</caption>
         <thead>
@@ -164,6 +211,7 @@
           <!-- Aquí se insertan las filas -->
         </tbody>
       </table>
+      </div>
     </section>
 
     <!-- Gráficos -->
@@ -200,7 +248,7 @@
       <span data-i18n="datos">Datos:</span>
       <a href="https://mygene.info/" target="_blank" rel="noopener noreferrer">MyGene.info</a> ·
       <span data-i18n="licencia">Licencia</span> <a href="LICENSE">CC BY 4.0</a> ·
-      <span data-i18n="autor">Tu nombre</span>
+      <a href="https://github.com/toloporto" target="_blank" rel="noopener noreferrer"><span data-i18n="autor">toloporto</span></a>
     </p>
   </footer>
 </body>

@@ -3,6 +3,12 @@ export const traducciones = {
     // Cabecera
     titulo: "Catálogo de genes",
     subtitulo: "Busca un gen por símbolo o nombre. Datos de MyGene.info.",
+    etiquetaCabecera: "Datos abiertos · MyGene.info",
+    ventajaEspecies: "6 especies",
+    ventajaExportacion: "Exportación CSV/JSON",
+    ventajaGraficos: "Gráficos interactivos",
+    ventajaPwa: "PWA con uso offline",
+    compartir: "Compartir",
     idioma: "Idioma",
 
     // Formulario
@@ -122,7 +128,7 @@ export const traducciones = {
     // Pie
     datos: "Datos:",
     licencia: "Licencia",
-    autor: "Tu nombre",
+    autor: "toloporto",
 
     // Accesibilidad
     saltarResultados: "Saltar a resultados",
@@ -133,6 +139,12 @@ export const traducciones = {
     // Header
     titulo: "Gene catalog",
     subtitulo: "Search a gene by symbol or name. Data from MyGene.info.",
+    etiquetaCabecera: "Open data · MyGene.info",
+    ventajaEspecies: "6 species",
+    ventajaExportacion: "CSV/JSON export",
+    ventajaGraficos: "Interactive charts",
+    ventajaPwa: "Offline-ready PWA",
+    compartir: "Share",
     idioma: "Language",
 
     // Form
@@ -249,7 +261,7 @@ export const traducciones = {
     // Footer
     datos: "Data:",
     licencia: "License",
-    autor: "Your name",
+    autor: "toloporto",
 
     // Accessibility
     saltarResultados: "Skip to results",

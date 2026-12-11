@@ -67,6 +67,8 @@ export const traducciones = {
     avisoDatosLocales:
       "API no disponible. Mostrando {n} resultado(s) locales.",
     escribeGen: "Escribe un símbolo o nombre de gen.",
+    errorRangoPosicion: "La posición desde no puede ser mayor que la posición hasta.",
+    errorPosicionNegativa: "Las posiciones genómicas no pueden ser negativas.",
 
     // Paginación
     paginacion: "Paginación de resultados",
@@ -202,6 +204,8 @@ export const traducciones = {
     avisoDatosLocales:
       "API unavailable. Showing {n} local result(s).",
     escribeGen: "Type a gene symbol or name.",
+    errorRangoPosicion: "The start position cannot be greater than the end position.",
+    errorPosicionNegativa: "Genomic positions cannot be negative.",
 
     // Pagination
     paginacion: "Results pagination",

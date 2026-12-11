@@ -19,6 +19,23 @@ function enfocarResultados() {
   tituloResultados.scrollIntoView({ behavior: "smooth" });
 }
 
+// Vincula un error al campo que lo provocó para que los lectores de
+// pantalla lo anuncien junto a su etiqueta.
+function marcarErrorCampo(campo, descripcionId) {
+  campo.setAttribute("aria-invalid", "true");
+  campo.setAttribute("aria-describedby", descripcionId);
+}
+
+function limpiarErrorCampo(campo) {
+  campo.removeAttribute("aria-invalid");
+  campo.removeAttribute("aria-describedby");
+}
+
+function limpiarErroresBusqueda() {
+  [inputGen, filtroDesde, filtroHasta].forEach(limpiarErrorCampo);
+}
+
+
 const paginacion = document.getElementById("paginacion");
 const btnAnterior = document.getElementById("btn-anterior");
 const btnSiguiente = document.getElementById("btn-siguiente");
@@ -48,6 +65,10 @@ const filtroChr = document.getElementById("filtro-chr");
 const filtroDesde = document.getElementById("filtro-desde");
 const filtroHasta = document.getElementById("filtro-hasta");
 const selectTipoGrafico = document.getElementById("tipo-grafico");
+
+[inputGen, filtroDesde, filtroHasta].forEach((campo) => {
+  campo.addEventListener("input", () => limpiarErrorCampo(campo));
+});
 
 // ---------- URL compartible ----------
 
@@ -506,8 +527,31 @@ form.addEventListener("submit", async (evento) => {
   const termino = inputGen.value.trim();
   const especie = selectEspecie.value;
 
+  limpiarErroresBusqueda();
+
   if (!termino) {
     mostrarEstadoTraducido("escribeGen", "error");
+    marcarErrorCampo(inputGen, "estado");
+    inputGen.focus();
+    return;
+  }
+
+  const desde = filtroDesde.value === "" ? null : Number(filtroDesde.value);
+  const hasta = filtroHasta.value === "" ? null : Number(filtroHasta.value);
+
+  if ((desde !== null && desde < 0) || (hasta !== null && hasta < 0)) {
+    mostrarEstadoTraducido("errorPosicionNegativa", "error");
+    const campo = desde !== null && desde < 0 ? filtroDesde : filtroHasta;
+    marcarErrorCampo(campo, "estado");
+    campo.focus();
+    return;
+  }
+
+  if (desde !== null && hasta !== null && desde > hasta) {
+    mostrarEstadoTraducido("errorRangoPosicion", "error");
+    marcarErrorCampo(filtroDesde, "estado");
+    marcarErrorCampo(filtroHasta, "estado");
+    filtroDesde.focus();
     return;
   }
 
@@ -517,6 +561,7 @@ form.addEventListener("submit", async (evento) => {
   añadirAlHistorial(termino, especie);
 
   await buscar(termino, especie, 0);
+  enfocarResultados();
 });
 
 // ---------- CSV ----------
@@ -765,6 +810,8 @@ btnEjemploIA.addEventListener("click", () => {
   preguntaIA.focus();
 });
 
+preguntaIA.addEventListener("input", () => limpiarErrorCampo(preguntaIA));
+
 formIA.addEventListener("submit", async (evento) => {
   evento.preventDefault();
 
@@ -772,8 +819,12 @@ formIA.addEventListener("submit", async (evento) => {
   if (!pregunta) {
     respuestaIA.textContent = t("escribePregunta", idiomaActual);
     accionesIA.hidden = true;
+    marcarErrorCampo(preguntaIA, "respuesta-ia");
+    preguntaIA.focus();
     return;
   }
+
+  limpiarErrorCampo(preguntaIA);
 
   respuestaIA.textContent = t("pensando", idiomaActual);
   accionesIA.hidden = true;

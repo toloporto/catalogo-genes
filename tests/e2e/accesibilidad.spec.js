@@ -396,3 +396,69 @@ test("el asistente IA en modo oscuro no tiene violaciones graves", async ({ page
   const graves = await auditar(page, "asistente IA en modo oscuro");
   expect(graves).toEqual([]);
 });
+
+test("el error de gen vacío se vincula al campo y recibe el foco", async ({ page }) => {
+  await page.goto("/");
+  await page.click('#form-busqueda button[type="submit"]');
+
+  await expect(page.locator("#estado")).toContainText("Escribe un símbolo");
+  await expect(page.locator("#gen")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#gen")).toHaveAttribute("aria-describedby", "estado");
+  await expect(page.locator("#gen")).toBeFocused();
+
+  await page.fill("#gen", "BRCA1");
+  await expect(page.locator("#gen")).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#gen")).not.toHaveAttribute("aria-describedby", "estado");
+});
+
+test("el rango de posición inválido se vincula a ambos campos", async ({ page }) => {
+  await page.goto("/");
+  await page.fill("#gen", "BRCA1");
+  await page.fill("#filtro-desde", "200");
+  await page.fill("#filtro-hasta", "100");
+  await page.click('#form-busqueda button[type="submit"]');
+
+  await expect(page.locator("#estado")).toContainText("no puede ser mayor");
+  await expect(page.locator("#filtro-desde")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#filtro-desde")).toHaveAttribute("aria-describedby", "estado");
+  await expect(page.locator("#filtro-hasta")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#filtro-desde")).toBeFocused();
+});
+
+test("tras una búsqueda normal el foco va al encabezado de resultados", async ({ page }) => {
+  await page.route("https://mygene.info/v3/query*", async (route) => {
+    await route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        total: 1,
+        hits: [{
+          symbol: "BRCA1",
+          name: "BRCA1 DNA repair associated",
+          alias: [],
+          entrezgene: 672,
+          ensembl: { gene: "ENSG00000012048" },
+          genomic_pos: { chr: "17", start: 43044295, end: 43170245 },
+          taxid: 9606,
+          summary: "Gen de prueba"
+        }]
+      })
+    });
+  });
+
+  await page.goto("/");
+  await page.fill("#gen", "BRCA1");
+  await page.click('#form-busqueda button[type="submit"]');
+
+  await expect(page.locator("#tabla-genes tbody tr").first()).toBeVisible();
+  await expect(page.locator("#resultados-titulo")).toBeFocused();
+});
+
+test("la pregunta vacía del asistente se vincula a su campo", async ({ page }) => {
+  await page.goto("/");
+  await page.click('#form-ia button[type="submit"]');
+
+  await expect(page.locator("#respuesta-ia")).toContainText("Escribe una pregunta");
+  await expect(page.locator("#pregunta-ia")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#pregunta-ia")).toHaveAttribute("aria-describedby", "respuesta-ia");
+  await expect(page.locator("#pregunta-ia")).toBeFocused();
+});

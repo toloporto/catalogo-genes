@@ -31,9 +31,9 @@ Referencias:
 
 - Skip link al inicio del `<body>` para saltar a resultados.
 - Destino del skip link con `tabindex="-1"` para recibir foco.
-- Foco programático al encabezado de resultados al elegir una búsqueda del
-  historial o al lanzar una búsqueda desde el asistente. Tras una búsqueda
-  normal el foco permanece en el botón (ver problemas conocidos).
+- Foco programático al encabezado de resultados tras una búsqueda normal,
+  al elegir una búsqueda del historial o al lanzar una búsqueda desde el
+  asistente.
 - Todos los elementos interactivos tienen foco visible con `:focus-visible`.
 - Filas de tabla navegables con `tabindex="0"` y `role="row"`.
 - Enter en una fila abre su primer enlace una sola vez.
@@ -46,9 +46,10 @@ Referencias:
   esté vacía en JavaScript.
 - No hay backend propio de formularios: la API de MyGene.info se consulta
   desde el cliente.
-- Los errores del formulario de búsqueda se muestran en la región de estado
-  `#estado`, no asociados campo a campo con `aria-describedby` (ver problemas
-  conocidos).
+- Los errores de validación se muestran en la región de estado `#estado` y
+  se vinculan al campo responsable con `aria-describedby` y
+  `aria-invalid="true"`; el foco va al primer campo que hay que corregir y
+  el error se limpia al editarlo.
 
 ### Mensajes dinámicos
 
@@ -56,7 +57,7 @@ Referencias:
 - La región vacía del asistente no usa `display: none` para seguir en el árbol
   de accesibilidad.
 - Los mensajes de error son `polite`: no son urgentes y se anuncian sin
-  interrumpir. No se asocian a campos concretos (ver problemas conocidos).
+  interrumpir. Los errores de validación se asocian a su campo concreto.
 
 ### Tablas
 
@@ -166,18 +167,8 @@ Lighthouse necesita Chrome; si no lo encuentra, indica el binario con
 - **Respuestas del asistente ya mostradas:** no se regeneran al cambiar de
   idioma. Las nuevas preguntas y los mensajes de interfaz sí usan el idioma
   activo.
-- **Foco tras una búsqueda normal:** el foco permanece en el botón Buscar. Solo
-  el historial y el botón del asistente mueven el foco a resultados; en el
-  resto de casos se puede usar el skip link.
-- **Errores no asociados a campos:** los errores del buscador se anuncian en
-  `#estado`, pero no se vinculan al campo con `aria-describedby` ni se marca
-  el campo con `aria-invalid`. Es una mejora pendiente.
 - **Service worker:** los cambios en archivos estáticos requieren subir
   `CACHE_NAME` en `sw.js` para invalidar la caché.
-- **Dependencias de desarrollo:** `npm audit` reporta vulnerabilidades en el
-  árbol de Vitest/Vite (esbuild, tinypool, vite, vite-node y vitest). No
-  afectan al sitio publicado porque la aplicación es estática y no tiene
-  dependencias de ejecución.
 
 ## Cómo contribuir a la accesibilidad
 

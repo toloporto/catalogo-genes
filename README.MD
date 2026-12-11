@@ -34,7 +34,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Datos locales de respaldo si la API falla.
 - Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
   tabla accesible y alternativa textual de los gráficos.
-- Tests unitarios (Vitest) y E2E (Playwright).
+- Tests unitarios (Vitest, 30) y E2E (Playwright, 41; 19 de accesibilidad).
 - Integración continua con GitHub Actions.
 
 ## Tecnologías
@@ -48,6 +48,35 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Cloudflare Workers (asistente IA opcional)
 - Vitest y Playwright
 - GitHub Actions y GitHub Pages
+
+## Diseño y difusión
+
+La interfaz se presenta en tarjetas con una cabecera degradada, un ancho
+máximo de 1180 px y un diseño adaptable:
+
+- La cabecera incluye la etiqueta «Datos abiertos», las ventajas principales,
+  el selector de idioma y accesos a GitHub y a compartir en X/Twitter.
+- En pantallas estrechas, los formularios pasan a una columna y los controles
+  mantienen una altura mínima de 44 px.
+- La tabla de resultados se desplaza en horizontal dentro de su contenedor
+  cuando no cabe, sin desbordar la página.
+- El modo oscuro adapta fondos, bordes, sombras y cabecera. Con
+  `prefers-reduced-motion` se desactivan el desplazamiento suave y las
+  transiciones de los botones.
+
+### SEO y metadatos
+
+- `index.html` define descripción, autor, `canonical`, `robots` y datos
+  estructurados JSON-LD de tipo `WebApplication`.
+- Open Graph y Twitter Card usan `imagenes/social-preview.png` (1200 × 630 px)
+  para generar la vista previa al compartir el enlace.
+- [manifest.json](manifest.json) declara `imagenes/captura.png`
+  (1440 × 1000 px) como captura de la PWA.
+- [robots.txt](robots.txt) permite la indexación y enlaza al
+  [sitemap.xml](sitemap.xml), que publica la URL de GitHub Pages con prioridad
+  1.0.
+- El botón «Compartir» abre el intent de X/Twitter con el texto y la URL del
+  catálogo.
 
 ## Estructura
 
@@ -81,10 +110,14 @@ catalogo-genes/
 ├── .github/
 │   └── workflows/
 │       └── test.yml
+├── .lighthouserc.json
 ├── package.json
 ├── playwright.config.js
 ├── vitest.config.js
+├── robots.txt
+├── sitemap.xml
 ├── favicon.svg
+├── ACCESIBILIDAD.md
 ├── LICENSE
 └── README.MD
 ```
@@ -116,6 +149,9 @@ npm test          # unitarios (Vitest)
 npm run test:e2e  # end-to-end (Playwright)
 ```
 
+La suite actual suma 30 tests unitarios y 37 E2E, de los cuales 15 son de
+accesibilidad.
+
 La primera vez, instala el navegador de Playwright:
 
 ```bash
@@ -134,7 +170,8 @@ conexión a Internet.
 ## CI
 
 El workflow [`.github/workflows/test.yml`](.github/workflows/test.yml) ejecuta
-los tests unitarios y E2E en cada push y pull request.
+los tests unitarios y E2E en cada push y pull request. El workflow no ejecuta
+Lighthouse CI; ese análisis se lanza manualmente con `npm run lighthouse:ci`.
 
 ## API
 
@@ -245,6 +282,9 @@ El catálogo es una Progressive Web App:
 
 El service worker solo funciona en `https://` o `http://localhost`. No funciona con `file://`.
 
+`sw.js` versiona la caché con `CACHE_NAME`. Al modificar un archivo estático,
+sube esa constante para invalidar la caché.
+
 ## Gráficos
 
 La sección **Visualización** incluye dos gráficos interactivos hechos con
@@ -268,13 +308,17 @@ funcionando con normalidad.
 La app está disponible en español e inglés:
 
 - Selector de idioma en la cabecera, sin recargar la página.
-- Todos los textos, fijos y dinámicos, se traducen: formulario, estados,
-  errores, avisos, paginación, historial, asistente y gráficos.
+- Todos los textos de la interfaz, fijos y dinámicos, se traducen: formulario,
+  estados, errores, avisos, paginación, historial, asistente y gráficos. Los
+  nombres propios y los enlaces externos se mantienen tal cual.
 - Los mensajes con cantidades interpolan parámetros (`{desde}`, `{total}`…) y
   los números se formatean según el idioma (`1.234` en español, `1,234` en
   inglés).
 - Las fechas del historial se formatean con el formato local del idioma en el
   texto emergente de cada búsqueda.
+- Las respuestas del asistente que ya se han mostrado no se regeneran al
+  cambiar de idioma; las nuevas preguntas y los mensajes de interfaz usan el
+  idioma activo.
 - La preferencia se guarda en `localStorage`.
 
 Para añadir un idioma nuevo:
@@ -355,8 +399,8 @@ npx lighthouse "http://localhost:8080/?gen=BRCA1&especie=human&limite=5" \
 
 Para integración continua, `npm run lighthouse:ci` arranca el servidor, ejecuta
 Lighthouse tres veces y falla si la mediana de accesibilidad baja de 0.9
-(configuración en `.lighthouserc.json`). Lighthouse necesita Chrome; si no lo
-encuentra, indica el binario con `CHROME_PATH`.
+(configuración en [`.lighthouserc.json`](.lighthouserc.json)). Lighthouse
+necesita Chrome; si no lo encuentra, indica el binario con `CHROME_PATH`.
 
 Una puntuación de 1.0 no demuestra por sí sola el cumplimiento de WCAG: solo
 indica que pasan las comprobaciones automáticas.

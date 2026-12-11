@@ -13,9 +13,10 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@lhci/cli": "^0.17.0",
-    "@playwright/test": "^1.45.0",
+    "@playwright/test": "^1.66.0",
     "http-server": "^14.1.1",
     "lighthouse": "^13.8.0",
-    "vitest": "^1.6.0"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

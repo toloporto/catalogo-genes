@@ -1,0 +1,16 @@
+{
+  "name": "catalogo-genes",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "serve": "npx http-server . -p 8080"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "http-server": "^14.1.1",
+    "vitest": "^1.6.0"
+  }
+}

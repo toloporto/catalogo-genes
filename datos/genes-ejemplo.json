@@ -1,0 +1,35 @@
+{
+  "hits": [
+    {
+      "symbol": "BRCA1",
+      "name": "BRCA1 DNA repair associated",
+      "alias": ["RNF53", "BRCC1", "FANCS"],
+      "entrezgene": 672,
+      "ensembl": { "gene": "ENSG00000012048" },
+      "genomic_pos": { "chr": "17", "start": 43044295, "end": 43170245 },
+      "taxid": 9606,
+      "summary": "This gene encodes a 190 kD nuclear phosphoprotein that plays a role in maintaining genomic stability..."
+    },
+    {
+      "symbol": "TP53",
+      "name": "tumor protein p53",
+      "alias": ["P53", "BCC7", "LFS1"],
+      "entrezgene": 7157,
+      "ensembl": { "gene": "ENSG00000141510" },
+      "genomic_pos": { "chr": "17", "start": 7661779, "end": 7687538 },
+      "taxid": 9606,
+      "summary": "This gene encodes a tumor suppressor protein containing transcriptional activation, DNA binding, and oligomerization domains..."
+    },
+    {
+      "symbol": "EGFR",
+      "name": "epidermal growth factor receptor",
+      "alias": ["ERBB1", "HER1"],
+      "entrezgene": 1956,
+      "ensembl": { "gene": "ENSG00000146648" },
+      "genomic_pos": { "chr": "7", "start": 55019017, "end": 55211628 },
+      "taxid": 9606,
+      "summary": "The protein encoded by this gene is a transmembrane glycoprotein that is a member of the protein kinase superfamily..."
+    }
+  ],
+  "total": 3
+}

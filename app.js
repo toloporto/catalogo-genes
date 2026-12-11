@@ -1,8 +1,12 @@
+import { t } from "./i18n.js";
+import { formatearPosicion, valorOrdenable } from "./utils.js";
+
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
 const selectEspecie = document.getElementById("especie");
 const selectLimite = document.getElementById("limite");
 const btnCsv = document.getElementById("btn-csv");
+const btnJson = document.getElementById("btn-json");
 const estado = document.getElementById("estado");
 const tbody = document.querySelector("#tabla-genes tbody");
 
@@ -23,6 +27,61 @@ let resultadosActuales = [];
 let totalResultados = 0;
 let paginaActual = 0;
 let ultimaBusqueda = null;
+let ordenActual = { campo: "", direccion: "asc" };
+let idiomaActual = "es";
+
+const filtroChr = document.getElementById("filtro-chr");
+const filtroDesde = document.getElementById("filtro-desde");
+const filtroHasta = document.getElementById("filtro-hasta");
+
+// ---------- URL compartible ----------
+
+function leerParametrosURL() {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    gen: params.get("gen") || "",
+    especie: params.get("especie") || "human",
+    limite: parseInt(params.get("limite") || "10", 10),
+    pagina: parseInt(params.get("pagina") || "0", 10),
+    orden: params.get("orden") || "",
+    direccion: params.get("direccion") || "asc",
+    chr: params.get("chr") || "",
+    desde: params.get("desde") || "",
+    hasta: params.get("hasta") || ""
+  };
+}
+
+function actualizarURL(estado) {
+  const params = new URLSearchParams();
+  if (estado.gen) params.set("gen", estado.gen);
+  if (estado.especie) params.set("especie", estado.especie);
+  if (estado.limite) params.set("limite", estado.limite);
+  if (estado.pagina) params.set("pagina", estado.pagina);
+  if (estado.orden) {
+    params.set("orden", estado.orden);
+    params.set("direccion", estado.direccion);
+  }
+  if (estado.chr) params.set("chr", estado.chr);
+  if (estado.desde) params.set("desde", estado.desde);
+  if (estado.hasta) params.set("hasta", estado.hasta);
+
+  const nuevaURL = `${window.location.pathname}?${params.toString()}`;
+  history.pushState(estado, "", nuevaURL);
+}
+
+function estadoActual() {
+  return {
+    gen: ultimaBusqueda ? ultimaBusqueda.termino : "",
+    especie: selectEspecie.value,
+    limite: parseInt(selectLimite.value, 10),
+    pagina: paginaActual,
+    orden: ordenActual.campo,
+    direccion: ordenActual.direccion,
+    chr: filtroChr ? filtroChr.value.trim() : "",
+    desde: filtroDesde ? filtroDesde.value.trim() : "",
+    hasta: filtroHasta ? filtroHasta.value.trim() : ""
+  };
+}
 
 // ---------- Utilidades ----------
 
@@ -45,17 +104,72 @@ function crearCeldaHtml(html, clase = "") {
   return td;
 }
 
-function formatearPosicion(pos) {
-  if (!pos) return "—";
-  const p = Array.isArray(pos) ? pos[0] : pos;
-  if (!p || !p.chr) return "—";
-  return `chr${p.chr}:${p.start}-${p.end}`;
+function renderResultados(hits) {
+  tbody.innerHTML = "";
+  hits.forEach((gen) => {
+    const fila = document.createElement("tr");
+
+    const simbolo = gen.symbol || "—";
+    const nombre = gen.name || "—";
+    const alias = Array.isArray(gen.alias) ? gen.alias.slice(0, 3).join(", ") : (gen.alias || "—");
+    const entrez = gen.entrezgene || "—";
+    const ensembl = gen.ensembl && gen.ensembl.gene ? gen.ensembl.gene : "—";
+    const posicion = formatearPosicion(gen.genomic_pos);
+    const taxid = gen.taxid || "—";
+    const resumen = gen.summary ? gen.summary.slice(0, 200) + (gen.summary.length > 200 ? "…" : "") : "—";
+
+    const enlaces = [];
+    if (entrez !== "—") {
+      enlaces.push(`<a href="https://www.ncbi.nlm.nih.gov/gene/${entrez}" target="_blank" rel="noopener noreferrer">NCBI</a>`);
+    }
+    if (ensembl !== "—") {
+      enlaces.push(`<a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${ensembl}" target="_blank" rel="noopener noreferrer">Ensembl</a>`);
+    }
+
+    fila.appendChild(crearCelda(simbolo));
+    fila.appendChild(crearCelda(nombre));
+    fila.appendChild(crearCelda(alias));
+    fila.appendChild(crearCelda(entrez));
+    fila.appendChild(crearCelda(ensembl));
+    fila.appendChild(crearCelda(posicion));
+    fila.appendChild(crearCelda(taxid));
+    fila.appendChild(crearCelda(resumen, "resumen"));
+    fila.appendChild(crearCeldaHtml(enlaces.join(" · ") || "—"));
+
+    fila.tabIndex = 0;
+    fila.setAttribute("role", "row");
+    fila.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const primerEnlace = fila.querySelector("a");
+        if (primerEnlace) primerEnlace.click();
+      }
+    });
+
+    tbody.appendChild(fila);
+  });
+}
+
+function aplicarFiltros(hits) {
+  const chr = filtroChr.value.trim();
+  const desde = parseInt(filtroDesde.value, 10);
+  const hasta = parseInt(filtroHasta.value, 10);
+
+  return hits.filter((gen) => {
+    if (!chr && !desde && !hasta) return true;
+    const pos = Array.isArray(gen.genomic_pos) ? gen.genomic_pos[0] : gen.genomic_pos;
+    if (!pos || !pos.chr) return false;
+    if (chr && String(pos.chr) !== chr) return false;
+    if (!isNaN(desde) && pos.start < desde) return false;
+    if (!isNaN(hasta) && pos.end > hasta) return false;
+    return true;
+  });
 }
 
 function limpiarTabla() {
   tbody.innerHTML = "";
   resultadosActuales = [];
   btnCsv.disabled = true;
+  btnJson.disabled = true;
 }
 
 // ---------- Historial con localStorage ----------
@@ -141,7 +255,7 @@ function actualizarPaginacion() {
   }
 
   paginacion.hidden = false;
-  infoPagina.textContent = `Página ${paginaHumana} de ${totalPaginas}`;
+  infoPagina.textContent = `${t("pagina", idiomaActual)} ${paginaHumana} de ${totalPaginas}`;
 
   btnAnterior.disabled = paginaActual === 0;
   btnSiguiente.disabled = paginaHumana >= totalPaginas;
@@ -168,7 +282,19 @@ async function buscar(termino, especie, pagina) {
   const limite = parseInt(selectLimite.value, 10);
   const from = pagina * limite;
 
-  mostrarEstado("Buscando…");
+  actualizarURL({
+    gen: termino,
+    especie,
+    limite,
+    pagina,
+    orden: ordenActual.campo,
+    direccion: ordenActual.direccion,
+    chr: filtroChr ? filtroChr.value.trim() : "",
+    desde: filtroDesde ? filtroDesde.value.trim() : "",
+    hasta: filtroHasta ? filtroHasta.value.trim() : ""
+  });
+
+  mostrarEstado(t("buscando", idiomaActual));
   limpiarTabla();
 
   try {
@@ -196,71 +322,77 @@ async function buscar(termino, especie, pagina) {
     totalResultados = datos.total || 0;
 
     if (!datos.hits || datos.hits.length === 0) {
-      mostrarEstado("No se encontraron genes para esa búsqueda.", "aviso");
+      mostrarEstado(t("sinResultados", idiomaActual), "aviso");
       actualizarPaginacion();
       return;
     }
 
-    resultadosActuales = datos.hits;
+    resultadosActuales = aplicarFiltros(datos.hits);
     btnCsv.disabled = false;
+    btnJson.disabled = false;
 
-    datos.hits.forEach((gen) => {
-      const fila = document.createElement("tr");
+    aplicarOrden();
+    if (!ordenActual.campo) renderResultados(resultadosActuales);
 
-      const simbolo = gen.symbol || "—";
-      const nombre = gen.name || "—";
-      const alias = Array.isArray(gen.alias)
-        ? gen.alias.slice(0, 3).join(", ")
-        : (gen.alias || "—");
-      const entrez = gen.entrezgene || "—";
-      const ensembl = gen.ensembl && gen.ensembl.gene ? gen.ensembl.gene : "—";
-      const posicion = formatearPosicion(gen.genomic_pos);
-      const taxid = gen.taxid || "—";
-      const resumen = gen.summary
-        ? gen.summary.slice(0, 200) + (gen.summary.length > 200 ? "…" : "")
-        : "—";
-
-      const enlaces = [];
-      if (entrez !== "—") {
-        enlaces.push(`<a href="https://www.ncbi.nlm.nih.gov/gene/${entrez}" target="_blank" rel="noopener noreferrer">NCBI</a>`);
-      }
-      if (ensembl !== "—") {
-        enlaces.push(`<a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${ensembl}" target="_blank" rel="noopener noreferrer">Ensembl</a>`);
-      }
-
-      fila.appendChild(crearCelda(simbolo));
-      fila.appendChild(crearCelda(nombre));
-      fila.appendChild(crearCelda(alias));
-      fila.appendChild(crearCelda(entrez));
-      fila.appendChild(crearCelda(ensembl));
-      fila.appendChild(crearCelda(posicion));
-      fila.appendChild(crearCelda(taxid));
-      fila.appendChild(crearCelda(resumen, "resumen"));
-      fila.appendChild(crearCeldaHtml(enlaces.join(" · ") || "—"));
-
-      tbody.appendChild(fila);
-    });
-
-    const limiteActual = parseInt(selectLimite.value, 10);
-    const desde = pagina * limiteActual + 1;
-    const hasta = Math.min((pagina + 1) * limiteActual, totalResultados);
-    mostrarEstado(`Mostrando ${desde}–${hasta} de ${totalResultados} resultado(s).`);
+    const filtrados = resultadosActuales.length;
+    const totalPagina = datos.hits.length;
+    if (filtrados < totalPagina) {
+      mostrarEstado(
+        `Mostrando ${filtrados} de ${totalPagina} resultados (filtros aplicados).`,
+        "aviso"
+      );
+    } else {
+      const limiteActual = parseInt(selectLimite.value, 10);
+      const desde = pagina * limiteActual + 1;
+      const hasta = Math.min((pagina + 1) * limiteActual, totalResultados);
+      mostrarEstado(`Mostrando ${desde}–${hasta} de ${totalResultados} resultado(s).`);
+    }
 
     actualizarPaginacion();
   } catch (error) {
     console.error(error);
 
+    const locales = await buscarEnDatosLocales(termino);
+    if (locales.hits.length > 0) {
+      resultadosActuales = locales.hits;
+      totalResultados = locales.total;
+      btnCsv.disabled = false;
+      btnJson.disabled = false;
+      aplicarOrden();
+      if (!ordenActual.campo) renderResultados(resultadosActuales);
+      actualizarPaginacion();
+      mostrarEstado(`API no disponible. Mostrando ${locales.hits.length} resultado(s) locales.`, "aviso");
+      return;
+    }
+
     if (!navigator.onLine) {
-      mostrarEstado("No hay conexión a Internet. Comprueba tu red.", "error");
-    } else if (error.message.includes("HTTP")) {
-      mostrarEstado(`El servidor respondió con un error: ${error.message}`, "error");
+      mostrarEstado(t("errorRed", idiomaActual), "error");
+    } else if (String(error.message || "").includes("HTTP")) {
+      mostrarEstado(`${t("errorServidor", idiomaActual)} ${error.message}`, "error");
     } else if (error.name === "TypeError") {
-      mostrarEstado("No se pudo contactar con la API. Puede ser un problema de CORS o de red.", "error");
+      mostrarEstado(`${t("errorApi", idiomaActual)} Puede ser un problema de CORS o de red.`, "error");
     } else {
-      mostrarEstado("Ha ocurrido un error inesperado. Revisa la consola.", "error");
+      mostrarEstado(`${t("errorInesperado", idiomaActual)} Revisa la consola.`, "error");
     }
 
     actualizarPaginacion();
+  }
+}
+
+// ---------- Datos locales de respaldo ----------
+
+async function buscarEnDatosLocales(termino) {
+  try {
+    const respuesta = await fetch("datos/genes-ejemplo.json");
+    if (!respuesta.ok) throw new Error("No se pudo cargar datos locales");
+    const datos = await respuesta.json();
+    const filtrados = datos.hits.filter((g) =>
+      (g.symbol || "").toLowerCase().includes(termino.toLowerCase()) ||
+      (g.name || "").toLowerCase().includes(termino.toLowerCase())
+    );
+    return { hits: filtrados, total: filtrados.length };
+  } catch {
+    return { hits: [], total: 0 };
   }
 }
 
@@ -325,7 +457,123 @@ btnCsv.addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
-// ---------- Inicialización ----------
+// ---------- JSON ----------
+
+btnJson.addEventListener("click", () => {
+  if (resultadosActuales.length === 0) return;
+
+  const datos = resultadosActuales.map((gen) => ({
+    symbol: gen.symbol || "",
+    name: gen.name || "",
+    alias: gen.alias || [],
+    entrezgene: gen.entrezgene || null,
+    ensembl: gen.ensembl && gen.ensembl.gene ? gen.ensembl.gene : null,
+    genomic_pos: formatearPosicion(gen.genomic_pos),
+    taxid: gen.taxid || null,
+    summary: gen.summary || ""
+  }));
+
+  const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = `genes_${selectEspecie.value}_pagina${paginaActual + 1}_${Date.now()}.json`;
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+  URL.revokeObjectURL(url);
+});
+
+// ---------- Ordenación ----------
+
+document.querySelectorAll(".ordenar").forEach((boton) => {
+  boton.addEventListener("click", () => {
+    const campo = boton.dataset.campo;
+    if (ordenActual.campo === campo) {
+      ordenActual.direccion = ordenActual.direccion === "asc" ? "desc" : "asc";
+    } else {
+      ordenActual = { campo, direccion: "asc" };
+    }
+    aplicarOrden();
+    actualizarIndicadoresOrden();
+    actualizarURL(estadoActual());
+  });
+});
+
+function aplicarOrden() {
+  if (!ordenActual.campo) return;
+  const { campo, direccion } = ordenActual;
+  resultadosActuales.sort((a, b) => {
+    const va = valorOrdenable(a, campo);
+    const vb = valorOrdenable(b, campo);
+    if (va < vb) return direccion === "asc" ? -1 : 1;
+    if (va > vb) return direccion === "asc" ? 1 : -1;
+    return 0;
+  });
+  renderResultados(resultadosActuales);
+}
+
+function actualizarIndicadoresOrden() {
+  document.querySelectorAll("th[aria-sort]").forEach((th) => {
+    th.setAttribute("aria-sort", "none");
+  });
+  if (!ordenActual.campo) return;
+  const boton = document.querySelector(`.ordenar[data-campo="${ordenActual.campo}"]`);
+  if (boton) {
+    const th = boton.closest("th");
+    th.setAttribute("aria-sort", ordenActual.direccion === "asc" ? "ascending" : "descending");
+  }
+}
+
+// ---------- Inicialización con URL ----------
+
+function inicializarDesdeURL() {
+  const p = leerParametrosURL();
+
+  if (p.especie) selectEspecie.value = p.especie;
+  if (p.limite) selectLimite.value = String(p.limite);
+  if (p.orden) ordenActual = { campo: p.orden, direccion: p.direccion };
+  if (p.chr && filtroChr) filtroChr.value = p.chr;
+  if (p.desde && filtroDesde) filtroDesde.value = p.desde;
+  if (p.hasta && filtroHasta) filtroHasta.value = p.hasta;
+
+  actualizarIndicadoresOrden();
+
+  if (p.gen) {
+    inputGen.value = p.gen;
+    paginaActual = p.pagina || 0;
+    ultimaBusqueda = { termino: p.gen, especie: p.especie || "human" };
+    buscar(p.gen, p.especie || "human", paginaActual);
+  }
+}
+
+window.addEventListener("popstate", () => {
+  inicializarDesdeURL();
+});
+
+// ---------- Idioma ----------
+
+const selectorIdioma = document.getElementById("idioma");
+
+function aplicarIdioma(idioma) {
+  idiomaActual = idioma;
+  document.documentElement.lang = idioma;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const clave = el.dataset.i18n;
+    el.textContent = t(clave, idioma);
+  });
+  localStorage.setItem("idioma", idioma);
+}
+
+selectorIdioma.addEventListener("change", () => {
+  aplicarIdioma(selectorIdioma.value);
+  actualizarIndicadoresOrden();
+  actualizarPaginacion();
+});
+
+const idiomaGuardado = localStorage.getItem("idioma") || "es";
+selectorIdioma.value = idiomaGuardado;
+aplicarIdioma(idiomaGuardado);
 
 renderHistorial();
-paginacion.hidden = true;
+inicializarDesdeURL();

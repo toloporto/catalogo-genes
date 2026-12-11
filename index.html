@@ -16,25 +16,31 @@
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="estilos.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#resultados-titulo">Saltar a resultados</a>
+
   <header>
-    <h1>Catálogo de genes</h1>
-    <p>Busca un gen por símbolo o nombre. Datos de MyGene.info.</p>
+    <h1 data-i18n="titulo">Catálogo de genes</h1>
+    <p data-i18n="subtitulo">Busca un gen por símbolo o nombre. Datos de MyGene.info.</p>
+    <select id="idioma" aria-label="Idioma">
+      <option value="es" selected>Español</option>
+      <option value="en">English</option>
+    </select>
   </header>
 
   <main>
     <section aria-labelledby="buscador-titulo">
-      <h2 id="buscador-titulo">Buscar gen</h2>
+      <h2 id="buscador-titulo" data-i18n="buscar">Buscar gen</h2>
       <form id="form-busqueda">
         <div class="campo">
-          <label for="gen">Símbolo o nombre:</label>
+          <label for="gen" data-i18n="simbolo">Símbolo o nombre:</label>
           <input type="text" id="gen" name="gen" placeholder="Ejemplo: BRCA1" required>
         </div>
 
         <div class="campo">
-          <label for="especie">Especie:</label>
+          <label for="especie" data-i18n="especie">Especie:</label>
           <select id="especie" name="especie">
             <option value="human" selected>Humano (Homo sapiens)</option>
             <option value="mouse">Ratón (Mus musculus)</option>
@@ -46,7 +52,7 @@
         </div>
 
         <div class="campo">
-          <label for="limite">Resultados por página:</label>
+          <label for="limite" data-i18n="limite">Resultados por página:</label>
           <select id="limite" name="limite">
             <option value="5">5</option>
             <option value="10" selected>10</option>
@@ -55,9 +61,26 @@
           </select>
         </div>
 
+        <fieldset class="filtros">
+          <legend data-i18n="filtros">Filtros (opcionales)</legend>
+          <div class="campo">
+            <label for="filtro-chr" data-i18n="cromosoma">Cromosoma:</label>
+            <input type="text" id="filtro-chr" name="filtro-chr" placeholder="Ej: 17">
+          </div>
+          <div class="campo">
+            <label for="filtro-desde" data-i18n="desde">Posición desde:</label>
+            <input type="number" id="filtro-desde" name="filtro-desde" placeholder="Ej: 43000000" min="0">
+          </div>
+          <div class="campo">
+            <label for="filtro-hasta" data-i18n="hasta">Posición hasta:</label>
+            <input type="number" id="filtro-hasta" name="filtro-hasta" placeholder="Ej: 43200000" min="0">
+          </div>
+        </fieldset>
+
         <div class="acciones">
-          <button type="submit">Buscar</button>
-          <button type="button" id="btn-csv" disabled>Descargar CSV</button>
+          <button type="submit" data-i18n="botonBuscar">Buscar</button>
+          <button type="button" id="btn-csv" disabled data-i18n="botonCsv">Descargar CSV</button>
+          <button type="button" id="btn-json" disabled data-i18n="botonJson">Descargar JSON</button>
         </div>
       </form>
 
@@ -65,37 +88,37 @@
 
       <!-- Paginación -->
       <nav id="paginacion" class="paginacion" aria-label="Paginación de resultados" hidden>
-        <button type="button" id="btn-anterior">← Anterior</button>
+        <button type="button" id="btn-anterior" data-i18n="anterior">← Anterior</button>
         <span id="info-pagina">Página 1</span>
-        <button type="button" id="btn-siguiente">Siguiente →</button>
+        <button type="button" id="btn-siguiente" data-i18n="siguiente">Siguiente →</button>
       </nav>
     </section>
 
     <!-- Historial de búsquedas -->
     <section aria-labelledby="historial-titulo">
       <div class="historial-cabecera">
-        <h2 id="historial-titulo">Búsquedas recientes</h2>
-        <button type="button" id="btn-limpiar-historial">Limpiar historial</button>
+        <h2 id="historial-titulo" data-i18n="historial">Búsquedas recientes</h2>
+        <button type="button" id="btn-limpiar-historial" data-i18n="limpiarHistorial">Limpiar historial</button>
       </div>
       <ul id="historial" class="historial"></ul>
-      <p id="historial-vacio" class="historial-vacio">Aún no has hecho ninguna búsqueda.</p>
+      <p id="historial-vacio" class="historial-vacio" data-i18n="historialVacio">Aún no has hecho ninguna búsqueda.</p>
     </section>
 
     <section aria-labelledby="resultados-titulo">
-      <h2 id="resultados-titulo">Resultados</h2>
+      <h2 id="resultados-titulo" data-i18n="resultados">Resultados</h2>
       <table id="tabla-genes">
         <caption>Genes encontrados</caption>
         <thead>
           <tr>
-            <th scope="col">Símbolo</th>
-            <th scope="col">Nombre</th>
-            <th scope="col">Alias</th>
-            <th scope="col">Entrez</th>
-            <th scope="col">Ensembl</th>
-            <th scope="col">Posición</th>
-            <th scope="col">Tax ID</th>
-            <th scope="col">Resumen</th>
-            <th scope="col">Enlaces</th>
+            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="symbol" data-i18n="colSímbolo">Símbolo</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="name" data-i18n="colNombre">Nombre</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="alias" data-i18n="colAlias">Alias</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="entrezgene" data-i18n="colEntrez">Entrez</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="ensembl" data-i18n="colEnsembl">Ensembl</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="genomic_pos" data-i18n="colPosicion">Posición</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="ordenar" data-campo="taxid" data-i18n="colTaxid">Tax ID</button></th>
+            <th scope="col" data-i18n="colResumen">Resumen</th>
+            <th scope="col" data-i18n="colEnlaces">Enlaces</th>
           </tr>
         </thead>
         <tbody>

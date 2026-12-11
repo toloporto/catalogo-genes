@@ -7,6 +7,10 @@
   flex-wrap: wrap;
 }
 
+.paginacion[hidden] {
+  display: none;
+}
+
 .paginacion button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -72,4 +76,45 @@
 
 #btn-limpiar-historial:hover {
   background: rgba(176, 0, 32, 0.08);
+}
+
+/* Accesibilidad */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--color-principal, #005a9c);
+  color: white;
+  padding: 0.5rem 1rem;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-principal, #005a9c);
+  outline-offset: 2px;
+}
+
+tbody tr:focus {
+  background: rgba(0, 90, 156, 0.12);
+}
+
+/* Ordenación */
+.ordenar {
+  background: transparent;
+  color: inherit;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+}
+
+.ordenar:hover {
+  text-decoration: underline;
 }

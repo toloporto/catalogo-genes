@@ -64,7 +64,7 @@ export default {
     try {
       const body = await request.json();
       pregunta = (body.pregunta || "").toString().trim();
-      idioma = body.idioma === "en" ? "en" : "es";
+      idioma = ["en", "gl"].includes(body.idioma) ? body.idioma : "es";
     } catch {
       return json({ error: "JSON inválido" }, 400);
     }
@@ -95,7 +95,9 @@ export default {
           respuesta:
             idioma === "en"
               ? "The AI backend has no provider configured. The local demo mode is used instead."
-              : "El backend IA no tiene proveedor configurado. Se usa el modo demo local.",
+              : idioma === "gl"
+                ? "O backend IA non ten provedor configurado. Úsase o modo demo local."
+                : "El backend IA no tiene proveedor configurado. Se usa el modo demo local.",
           accion: null,
           fuente: "backend"
         },
@@ -108,7 +110,9 @@ export default {
           respuesta:
             idioma === "en"
               ? "The AI backend failed. The local demo mode is used instead."
-              : "El backend IA falló. Se usa el modo demo local.",
+              : idioma === "gl"
+                ? "O backend IA fallou. Úsase o modo demo local."
+                : "El backend IA falló. Se usa el modo demo local.",
           accion: null,
           fuente: "backend"
         },
@@ -121,6 +125,8 @@ export default {
 const INSTRUCCIONES = {
   es:
     "Eres un asistente bioinformático. Responde en español, con precisión y sin inventar datos. Si no estás seguro, dilo. Responde solo con JSON válido con esta forma: {\"respuesta\":\"texto breve\",\"accion\":\"buscar\" o null,\"termino\":\"término de búsqueda\" o null,\"especie\":\"human|mouse|rat|zebrafish|fruitfly|yeast\"}. Propón buscar solo cuando la pregunta pida genes o una búsqueda concreta.",
+  gl:
+    "Es un asistente bioinformático. Responde en galego, con precisión e sen inventar datos. Se non estás seguro, dio. Responde só con JSON válido con esta forma: {\"respuesta\":\"texto breve\",\"accion\":\"buscar\" ou null,\"termino\":\"termo de busca\" ou null,\"especie\":\"human|mouse|rat|zebrafish|fruitfly|yeast\"}. Propón buscar só cando a pregunta pida xenes ou unha busca concreta.",
   en:
     "You are a bioinformatics assistant. Answer in English, accurately and without making up data. If you are unsure, say so. Reply only with valid JSON in this shape: {\"respuesta\":\"short text\",\"accion\":\"buscar\" or null,\"termino\":\"search term\" or null,\"especie\":\"human|mouse|rat|zebrafish|fruitfly|yeast\"}. Suggest a search only when the question asks for genes or a specific search."
 };
@@ -244,7 +250,7 @@ function normalizarRespuesta(texto, pregunta, idioma, fuente) {
 }
 
 function sinRespuesta(idioma) {
-  return idioma === "en" ? "No answer." : "Sin respuesta.";
+  return idioma === "en" ? "No answer." : idioma === "gl" ? "Sen resposta." : "Sin respuesta.";
 }
 
 function detectarAccion(pregunta, termino) {

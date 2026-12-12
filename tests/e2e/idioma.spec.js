@@ -49,3 +49,18 @@ test("traduce los gráficos y el asistente", async ({ page }) => {
   await expect(page.locator("#btn-buscar-ia")).toContainText("DNA repair");
   await expect(page.locator("#btn-buscar-ia")).toContainText("Human");
 });
+
+test("cambia todos los textos fijos al gallego", async ({ page }) => {
+  await page.goto("/");
+  await page.selectOption("#idioma", "gl");
+
+  await expect(page.locator("h1")).toHaveText("Catálogo de xenes");
+  await expect(page.locator("#btn-csv")).toHaveText("Descargar CSV");
+  await expect(page.locator("#historial-titulo")).toHaveText("Buscas recentes");
+  await expect(page.locator("#visualizacion-titulo")).toHaveText("Visualización");
+  await expect(page.locator("#gen")).toHaveAttribute("placeholder", "Exemplo: BRCA1");
+  await expect(page.locator("#especie option[value='mouse']")).toHaveText(
+    "Rato (Mus musculus)"
+  );
+  await expect(page.locator("html")).toHaveAttribute("lang", "gl");
+});

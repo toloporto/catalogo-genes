@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { t, formatearNumero } from "../../i18n.js";
+import { t, formatearNumero, traducciones } from "../../i18n.js";
 
 describe("t", () => {
   it("devuelve la traducción en español", () => {
@@ -31,5 +31,20 @@ describe("formatearNumero", () => {
 
   it("formatea en inglés", () => {
     expect(formatearNumero(1234, "en")).toBe("1,234");
+  });
+});
+
+describe("paridad de idiomas", () => {
+  it("todos los idiomas tienen las mismas claves que el español", () => {
+    const clavesEs = Object.keys(traducciones.es).sort();
+    for (const idioma of ["en", "gl"]) {
+      expect(Object.keys(traducciones[idioma]).sort()).toEqual(clavesEs);
+    }
+  });
+
+  it("traduce al gallego y formatea números en gl-ES", () => {
+    expect(t("titulo", "gl")).toBe("Catálogo de xenes");
+    expect(t("pagina", "gl", { actual: 2, total: 5 })).toBe("Páxina 2 de 5");
+    expect(formatearNumero(1234, "gl")).toBe("1.234");
   });
 });

@@ -26,7 +26,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - URL compartible con parámetros (`?gen=BRCA1&especie=human&pagina=2`).
 - Historial de búsquedas con `localStorage`.
 - Exportación a CSV y JSON de los resultados filtrados.
-- Internacionalización español/inglés.
+- Internacionalización español/inglés/gallego.
 - Asistente IA en lenguaje natural: reglas locales sin coste y backend opcional en Cloudflare Workers AI.
 - Ficha detalle por gen: clic en el símbolo para ver alias completos, tipo, hebra, OMIM/HGNC y resumen completo, con datos extra de MyGene.info bajo demanda.
 - Modo oscuro automático según `prefers-color-scheme`.
@@ -35,7 +35,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Datos locales de respaldo si la API falla.
 - Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
   tabla accesible y alternativa textual de los gráficos.
-- Tests unitarios (Vitest, 40) y E2E (Playwright, 43; 19 de accesibilidad).
+- Tests unitarios (Vitest, 42) y E2E (Playwright, 44; 19 de accesibilidad).
 - Integración continua con GitHub Actions.
 
 ## Tecnologías

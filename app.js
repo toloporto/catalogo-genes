@@ -528,7 +528,8 @@ async function buscar(termino, especie, pagina, reemplazar = false) {
       "ensembl.gene",
       "genomic_pos",
       "taxid",
-      "summary"
+      "summary",
+      "type_of_gene"
     ].join(",");
 
     // Descargamos hasta MAX_RESULTADOS y paginamos, ordenamos y

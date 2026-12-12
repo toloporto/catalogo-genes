@@ -31,11 +31,11 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Ficha detalle por gen: clic en el símbolo para ver alias completos, tipo, hebra, OMIM/HGNC y resumen completo, con datos extra de MyGene.info bajo demanda.
 - Modo oscuro automático según `prefers-color-scheme`.
 - PWA instalable con funcionamiento offline.
-- Gráficos interactivos con Plotly: distribución por cromosoma y posición genómica.
+- Gráficos interactivos con Plotly: distribución por cromosoma, posición genómica, tipos de gen, genes más largos y distribución por hebra.
 - Datos locales de respaldo si la API falla.
 - Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
   tabla accesible y alternativa textual de los gráficos.
-- Tests unitarios (Vitest, 35) y E2E (Playwright, 41; 19 de accesibilidad).
+- Tests unitarios (Vitest, 40) y E2E (Playwright, 43; 19 de accesibilidad).
 - Integración continua con GitHub Actions.
 
 ## Tecnologías
@@ -294,13 +294,16 @@ sube esa constante para invalidar la caché.
 
 ## Gráficos
 
-La sección **Visualización** incluye dos gráficos interactivos hechos con
+La sección **Visualización** incluye cinco gráficos interactivos hechos con
 [Plotly.js](https://plotly.com/javascript/):
 
 - **Distribución por cromosoma**: barras con el número de genes de los
   resultados en cada cromosoma.
 - **Posición genómica**: dispersión de los genes según su posición (en pb),
   agrupados por cromosoma.
+- **Tipos de gen**: barras horizontales por `type_of_gene`.
+- **Genes más largos**: los 15 genes de mayor longitud genómica, en kb.
+- **Distribución por hebra**: genes en hebra positiva frente a negativa.
 
 Los gráficos se actualizan con los resultados filtrados y ordenados, no solo
 con la página visible, y se adaptan al modo oscuro y al tamaño de la pantalla.

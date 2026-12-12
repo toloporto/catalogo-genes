@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen } from "../../utils.js";
+import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -84,5 +84,36 @@ describe("detallesGen", () => {
     expect(d.hebra).toBeNull();
     expect(d.tipo).toBe("");
     expect(detallesGen(null).simbolo).toBe("—");
+  });
+});
+
+describe("agregaciones para gráficos", () => {
+  const genes = [
+    { symbol: "A", type_of_gene: "protein-coding", genomic_pos: { chr: "1", start: 100, end: 199, strand: 1 } },
+    { symbol: "B", type_of_gene: "protein-coding", genomic_pos: { chr: "2", start: 100, end: 1099, strand: -1 } },
+    { symbol: "C", genomic_pos: { chr: "3", start: 500, end: 599, strand: -1 } },
+    { symbol: "D", type_of_gene: "ncRNA" }
+  ];
+
+  it("calcula la longitud genómica", () => {
+    expect(longitudGen(genes[0])).toBe(100);
+    expect(longitudGen(genes[3])).toBeNull();
+    expect(longitudGen(null)).toBeNull();
+  });
+
+  it("cuenta por tipo y por hebra", () => {
+    expect(contarPorTipo(genes)).toEqual([
+      { tipo: "protein-coding", total: 2 },
+      { tipo: "ncRNA", total: 1 },
+      { tipo: "unknown", total: 1 }
+    ]);
+    expect(contarPorHebra(genes)).toEqual({ positiva: 1, negativa: 2 });
+  });
+
+  it("ordena los genes más largos", () => {
+    expect(genesMasLargos(genes, 2)).toEqual([
+      { simbolo: "B", longitud: 1000 },
+      { simbolo: "A", longitud: 100 }
+    ]);
   });
 });

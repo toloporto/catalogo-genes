@@ -50,3 +50,41 @@ export function valorOrdenable(gen, campo) {
     default: return "";
   }
 }
+
+// ---------- Agregaciones para gráficos ----------
+
+export function longitudGen(gen) {
+  const pos = Array.isArray(gen?.genomic_pos) ? gen.genomic_pos[0] : gen?.genomic_pos;
+  if (!pos || !Number.isFinite(pos.start) || !Number.isFinite(pos.end)) return null;
+  const longitud = Math.abs(pos.end - pos.start) + 1;
+  return longitud > 0 ? longitud : null;
+}
+
+export function contarPorTipo(genes) {
+  const conteo = new Map();
+  (genes || []).forEach((gen) => {
+    const tipo = (gen.type_of_gene || "").trim() || "unknown";
+    conteo.set(tipo, (conteo.get(tipo) || 0) + 1);
+  });
+  return [...conteo.entries()]
+    .map(([tipo, total]) => ({ tipo, total }))
+    .sort((a, b) => b.total - a.total || a.tipo.localeCompare(b.tipo));
+}
+
+export function contarPorHebra(genes) {
+  const conteo = { positiva: 0, negativa: 0 };
+  (genes || []).forEach((gen) => {
+    const pos = Array.isArray(gen.genomic_pos) ? gen.genomic_pos[0] : gen.genomic_pos;
+    if (pos?.strand === 1) conteo.positiva += 1;
+    if (pos?.strand === -1) conteo.negativa += 1;
+  });
+  return conteo;
+}
+
+export function genesMasLargos(genes, limite = 15) {
+  return (genes || [])
+    .map((gen) => ({ simbolo: gen.symbol || "—", longitud: longitudGen(gen) }))
+    .filter((gen) => gen.longitud)
+    .sort((a, b) => b.longitud - a.longitud)
+    .slice(0, limite);
+}

@@ -4,7 +4,7 @@
 // la sección de gráficos muestra un aviso y el resto de la app sigue igual.
 
 import { t, idiomaActual, formatearNumero } from "./i18n.js";
-import { esCromosoma } from "./utils.js";
+import { esCromosoma, contarPorTipo, contarPorHebra, genesMasLargos, longitudGen } from "./utils.js";
 
 const COLORES = {
   barra: "#005a9c",
@@ -191,6 +191,62 @@ export function graficoPosiciones(genes) {
   Plotly.react("grafico", datos, layout, configPlotly());
 }
 
+
+// ---------- Gráfico 3: tipos de gen ----------
+
+export function graficoTipos(genes) {
+  const idioma = idiomaActual();
+  const conteo = contarPorTipo(genes);
+  const datos = [{
+    x: conteo.map((item) => item.total),
+    y: conteo.map((item) => item.tipo === "unknown" ? t("tipoDesconocido", idioma) : item.tipo),
+    type: "bar",
+    orientation: "h",
+    marker: { color: color("barra") },
+    hovertemplate: "%{y}<br>%{x} " + t("hoverCromosoma", idioma) + "<extra></extra>"
+  }];
+  const layout = layoutBase(t("tituloGraficoTipos", idioma));
+  layout.xaxis = { ...layout.xaxis, title: t("colNumeroGenes", idioma), dtick: 1 };
+  layout.yaxis = { ...layout.yaxis, autorange: "reversed" };
+  Plotly.react("grafico", datos, layout, configPlotly());
+}
+
+// ---------- Gráfico 4: genes más largos ----------
+
+export function graficoLongitudes(genes) {
+  const idioma = idiomaActual();
+  const largos = genesMasLargos(genes, 15);
+  const datos = [{
+    x: largos.map((gen) => gen.longitud / 1000),
+    y: largos.map((gen) => gen.simbolo),
+    type: "bar",
+    orientation: "h",
+    marker: { color: color("barra") },
+    hovertemplate: "%{y}<br>%{x:,.1f} kb<extra></extra>"
+  }];
+  const layout = layoutBase(t("tituloGraficoLongitudes", idioma));
+  layout.xaxis = { ...layout.xaxis, title: t("ejeLongitud", idioma) };
+  layout.yaxis = { ...layout.yaxis, autorange: "reversed" };
+  Plotly.react("grafico", datos, layout, configPlotly());
+}
+
+// ---------- Gráfico 5: distribución por hebra ----------
+
+export function graficoHebras(genes) {
+  const idioma = idiomaActual();
+  const conteo = contarPorHebra(genes);
+  const datos = [{
+    x: [t("fichaHebraPositiva", idioma), t("fichaHebraNegativa", idioma)],
+    y: [conteo.positiva, conteo.negativa],
+    type: "bar",
+    marker: { color: color("barra") },
+    hovertemplate: "%{x}<br>%{y} " + t("hoverCromosoma", idioma) + "<extra></extra>"
+  }];
+  const layout = layoutBase(t("tituloGraficoHebras", idioma));
+  layout.yaxis = { ...layout.yaxis, title: t("colNumeroGenes", idioma), dtick: 1 };
+  Plotly.react("grafico", datos, layout, configPlotly());
+}
+
 // ---------- Alternativa textual del gráfico ----------
 
 function limpiarTablaGrafico() {
@@ -222,9 +278,12 @@ function actualizarTablaGrafico(genes, tipo) {
   tbody.innerHTML = "";
 
   const cabecera = document.createElement("tr");
-  const columnas = esPosiciones
-    ? ["colGenGrafico", "ejeCromosoma", "ejePosicion"]
-    : ["ejeCromosoma", "colNumeroGenes"];
+  const columnas = {
+    posiciones: ["colGenGrafico", "ejeCromosoma", "ejePosicion"],
+    tipos: ["colTipoGen", "colNumeroGenes"],
+    longitudes: ["colGenGrafico", "colLongitud"],
+    hebras: ["colHebra", "colNumeroGenes"]
+  }[tipo] || ["ejeCromosoma", "colNumeroGenes"];
 
   columnas.forEach((clave) => {
     const th = document.createElement("th");
@@ -235,7 +294,12 @@ function actualizarTablaGrafico(genes, tipo) {
   thead.appendChild(cabecera);
 
   caption.textContent = t(
-    esPosiciones ? "tituloGraficoPosiciones" : "tituloGraficoCromosomas",
+    {
+      posiciones: "tituloGraficoPosiciones",
+      tipos: "tituloGraficoTipos",
+      longitudes: "tituloGraficoLongitudes",
+      hebras: "tituloGraficoHebras"
+    }[tipo] || "tituloGraficoCromosomas",
     idioma
   );
 
@@ -254,6 +318,29 @@ function actualizarTablaGrafico(genes, tipo) {
       añadirCelda(fila, gen.symbol || "—");
       añadirCelda(fila, `chr${pos.chr}`);
       añadirCelda(fila, formatearNumero(pos.start, idioma));
+      tbody.appendChild(fila);
+    });
+  } else if (tipo === "tipos") {
+    contarPorTipo(genes).forEach(({ tipo: tipoGen, total }) => {
+      const fila = document.createElement("tr");
+      añadirCelda(fila, tipoGen === "unknown" ? t("tipoDesconocido", idioma) : tipoGen);
+      añadirCelda(fila, formatearNumero(total, idioma));
+      tbody.appendChild(fila);
+    });
+  } else if (tipo === "longitudes") {
+    genesMasLargos(genes, 15).forEach(({ simbolo, longitud }) => {
+      const fila = document.createElement("tr");
+      añadirCelda(fila, simbolo);
+      añadirCelda(fila, formatearNumero(longitud, idioma));
+      tbody.appendChild(fila);
+    });
+  } else if (tipo === "hebras") {
+    const conteo = contarPorHebra(genes);
+    [[t("fichaHebraPositiva", idioma), conteo.positiva],
+     [t("fichaHebraNegativa", idioma), conteo.negativa]].forEach(([hebra, total]) => {
+      const fila = document.createElement("tr");
+      añadirCelda(fila, hebra);
+      añadirCelda(fila, formatearNumero(total, idioma));
       tbody.appendChild(fila);
     });
   } else {
@@ -276,7 +363,10 @@ export function actualizarGrafico(genes, tipo) {
   if (!contenedor || !vacio) return;
 
   const genesGraficables = (genes || []).filter((gen) => {
+    if (tipo === "tipos") return true;
+    if (tipo === "longitudes") return Boolean(longitudGen(gen));
     const pos = Array.isArray(gen.genomic_pos) ? gen.genomic_pos[0] : gen.genomic_pos;
+    if (tipo === "hebras") return pos?.strand === 1 || pos?.strand === -1;
     if (!pos || !pos.chr || !esCromosoma(pos.chr)) return false;
     // El gráfico de posiciones necesita además la coordenada de inicio.
     return tipo !== "posiciones" || Boolean(pos.start);
@@ -308,17 +398,24 @@ export function actualizarGrafico(genes, tipo) {
   contenedor.setAttribute(
     "aria-label",
     t(
-      tipo === "posiciones" ? "graficoAriaPosiciones" : "graficoAriaCromosomas",
+      {
+        posiciones: "graficoAriaPosiciones",
+        tipos: "graficoAriaTipos",
+        longitudes: "graficoAriaLongitudes",
+        hebras: "graficoAriaHebras"
+      }[tipo] || "graficoAriaCromosomas",
       idioma,
       { n: formatearNumero(genesGraficables.length, idioma) }
     )
   );
 
-  if (tipo === "posiciones") {
-    graficoPosiciones(genesGraficables);
-  } else {
-    graficoCromosomas(genesGraficables);
-  }
+  const dibujar = {
+    posiciones: graficoPosiciones,
+    tipos: graficoTipos,
+    longitudes: graficoLongitudes,
+    hebras: graficoHebras
+  }[tipo] || graficoCromosomas;
+  dibujar(genesGraficables);
 }
 
 // ---------- Redibujar al cambiar el tema ----------

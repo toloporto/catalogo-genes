@@ -46,3 +46,29 @@ test("actualiza los gráficos con los resultados filtrados", async ({ page }) =>
   const texto = await page.locator("#grafico").textContent();
   expect(texto).toContain("chr17");
 });
+
+test("muestra gráficos por tipo, longitud y hebra con su tabla", async ({ page }) => {
+  const genes = [
+    { _id: "1", symbol: "AAA", name: "Gen A", type_of_gene: "protein-coding",
+      genomic_pos: { chr: "1", start: 100, end: 1099, strand: 1 }, taxid: 9606 },
+    { _id: "2", symbol: "BBB", name: "Gen B", type_of_gene: "ncRNA",
+      genomic_pos: { chr: "2", start: 100, end: 199, strand: -1 }, taxid: 9606 }
+  ];
+  await page.route("**/mygene.info/v3/query**", (route) =>
+    route.fulfill({ json: { hits: genes, total: 2 } }));
+
+  await page.goto("/?gen=AAA&especie=human");
+  await expect(page.locator("#tabla-genes tbody tr")).toHaveCount(2);
+
+  await page.selectOption("#tipo-grafico", "tipos");
+  await expect(page.locator("#tabla-grafico")).toContainText("protein-coding");
+  await expect(page.locator("#tabla-grafico")).toContainText("ncRNA");
+
+  await page.selectOption("#tipo-grafico", "longitudes");
+  await expect(page.locator("#tabla-grafico")).toContainText("AAA");
+  await expect(page.locator("#tabla-grafico")).toContainText("1.000");
+
+  await page.selectOption("#tipo-grafico", "hebras");
+  await expect(page.locator("#tabla-grafico")).toContainText("Positiva");
+  await expect(page.locator("#tabla-grafico")).toContainText("Negativa");
+});

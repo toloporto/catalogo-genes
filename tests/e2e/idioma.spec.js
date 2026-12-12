@@ -12,7 +12,7 @@ test("cambia todos los textos fijos al inglés", async ({ page }) => {
   await expect(page.locator("#btn-json")).toHaveText("Download JSON");
   await expect(page.locator("#historial-titulo")).toHaveText("Recent searches");
   await expect(page.locator("#visualizacion-titulo")).toHaveText("Visualization");
-  await expect(page.locator("#gen")).toHaveAttribute("placeholder", "Example: BRCA1");
+  await expect(page.locator("#gen")).toHaveAttribute("placeholder", "Example: BRCA1 or BRCA1, TP53, EGFR");
   await expect(page.locator("#especie option[value='mouse']")).toHaveText(
     "Mouse (Mus musculus)"
   );
@@ -58,7 +58,7 @@ test("cambia todos los textos fijos al gallego", async ({ page }) => {
   await expect(page.locator("#btn-csv")).toHaveText("Descargar CSV");
   await expect(page.locator("#historial-titulo")).toHaveText("Buscas recentes");
   await expect(page.locator("#visualizacion-titulo")).toHaveText("Visualización");
-  await expect(page.locator("#gen")).toHaveAttribute("placeholder", "Exemplo: BRCA1");
+  await expect(page.locator("#gen")).toHaveAttribute("placeholder", "Exemplo: BRCA1 ou BRCA1, TP53, EGFR");
   await expect(page.locator("#especie option[value='mouse']")).toHaveText(
     "Rato (Mus musculus)"
   );

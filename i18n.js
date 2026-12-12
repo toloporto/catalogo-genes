@@ -13,7 +13,7 @@ export const traducciones = {
 
     // Formulario
     buscar: "Buscar gen",
-    simbolo: "Símbolo o nombre:",
+    simbolo: "Símbolo, nombre o lista:",
     especie: "Especie:",
     limite: "Resultados por página:",
     filtros: "Filtros (opcionales)",
@@ -23,7 +23,7 @@ export const traducciones = {
     botonBuscar: "Buscar",
     botonCsv: "Descargar CSV",
     botonJson: "Descargar JSON",
-    placeholderGen: "Ejemplo: BRCA1",
+    placeholderGen: "Ejemplo: BRCA1 o BRCA1, TP53, EGFR",
     placeholderChr: "Ej: 17",
     placeholderDesde: "Ej: 43000000",
     placeholderHasta: "Ej: 43200000",
@@ -175,7 +175,7 @@ export const traducciones = {
 
     // Form
     buscar: "Search gene",
-    simbolo: "Symbol or name:",
+    simbolo: "Symbol, name or list:",
     especie: "Species:",
     limite: "Results per page:",
     filtros: "Filters (optional)",
@@ -185,7 +185,7 @@ export const traducciones = {
     botonBuscar: "Search",
     botonCsv: "Download CSV",
     botonJson: "Download JSON",
-    placeholderGen: "Example: BRCA1",
+    placeholderGen: "Example: BRCA1 or BRCA1, TP53, EGFR",
     placeholderChr: "E.g.: 17",
     placeholderDesde: "E.g.: 43000000",
     placeholderHasta: "E.g.: 43200000",
@@ -330,7 +330,7 @@ export const traducciones = {
     compartir: "Compartir",
     idioma: "Idioma",
     buscar: "Buscar xene",
-    simbolo: "Símbolo ou nome:",
+    simbolo: "Símbolo, nome ou lista:",
     especie: "Especie:",
     limite: "Resultados por páxina:",
     filtros: "Filtros (opcionais)",
@@ -340,7 +340,7 @@ export const traducciones = {
     botonBuscar: "Buscar",
     botonCsv: "Descargar CSV",
     botonJson: "Descargar JSON",
-    placeholderGen: "Exemplo: BRCA1",
+    placeholderGen: "Exemplo: BRCA1 ou BRCA1, TP53, EGFR",
     placeholderChr: "Ex.: 17",
     placeholderDesde: "Ex.: 43000000",
     placeholderHasta: "Ex.: 43200000",

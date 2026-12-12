@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -534,7 +534,8 @@ async function buscar(termino, especie, pagina, reemplazar = false) {
 
     // Descargamos hasta MAX_RESULTADOS y paginamos, ordenamos y
     // filtramos en cliente para que la vista sea consistente.
-    const url = `${API_URL}?q=${encodeURIComponent(termino)}&species=${encodeURIComponent(especie)}&fields=${campos}&size=${MAX_RESULTADOS}&from=0`;
+    const consulta = consultaListaGenes(termino) || termino;
+    const url = `${API_URL}?q=${encodeURIComponent(consulta)}&species=${encodeURIComponent(especie)}&fields=${campos}&size=${MAX_RESULTADOS}&from=0`;
 
     const respuesta = await fetch(url);
 
@@ -596,9 +597,12 @@ async function buscarEnDatosLocales(termino) {
     const respuesta = await fetch("datos/genes-ejemplo.json");
     if (!respuesta.ok) throw new Error("No se pudo cargar datos locales");
     const datos = await respuesta.json();
+    const terminos = parsearListaGenes(termino).map((t) => t.toLowerCase());
     const filtrados = datos.hits.filter((g) =>
-      (g.symbol || "").toLowerCase().includes(termino.toLowerCase()) ||
-      (g.name || "").toLowerCase().includes(termino.toLowerCase())
+      terminos.some((t) =>
+        (g.symbol || "").toLowerCase().includes(t) ||
+        (g.name || "").toLowerCase().includes(t)
+      )
     );
     return { hits: filtrados, total: filtrados.length };
   } catch {

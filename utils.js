@@ -88,3 +88,26 @@ export function genesMasLargos(genes, limite = 15) {
     .sort((a, b) => b.longitud - a.longitud)
     .slice(0, limite);
 }
+
+// ---------- Búsqueda por lista de genes ----------
+
+// Divide "BRCA1, TP53; EGFR" en símbolos únicos, sin espacios.
+export function parsearListaGenes(texto) {
+  const vistos = new Set();
+  return String(texto || "")
+    .split(/[,;\n]+/)
+    .map((simbolo) => simbolo.trim())
+    .filter((simbolo) => {
+      if (!simbolo || vistos.has(simbolo.toLowerCase())) return false;
+      vistos.add(simbolo.toLowerCase());
+      return true;
+    });
+}
+
+// Consulta MyGene.info para una lista: symbol:BRCA1 OR symbol:TP53.
+// Devuelve null si no es una lista (0 o 1 símbolos).
+export function consultaListaGenes(texto) {
+  const simbolos = parsearListaGenes(texto);
+  if (simbolos.length < 2) return null;
+  return simbolos.map((simbolo) => `symbol:${simbolo}`).join(" OR ");
+}

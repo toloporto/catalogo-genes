@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos } from "../../utils.js";
+import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -115,5 +115,19 @@ describe("agregaciones para gráficos", () => {
       { simbolo: "B", longitud: 1000 },
       { simbolo: "A", longitud: 100 }
     ]);
+  });
+});
+
+describe("lista de genes", () => {
+  it("divide por comas, punto y coma y saltos de línea, sin duplicados", () => {
+    expect(parsearListaGenes("BRCA1, TP53; EGFR\nbrca1")).toEqual(["BRCA1", "TP53", "EGFR"]);
+    expect(parsearListaGenes("BRCA1")).toEqual(["BRCA1"]);
+    expect(parsearListaGenes("")).toEqual([]);
+  });
+
+  it("construye la consulta symbol: solo para listas", () => {
+    expect(consultaListaGenes("BRCA1, TP53")).toBe("symbol:BRCA1 OR symbol:TP53");
+    expect(consultaListaGenes("BRCA1")).toBeNull();
+    expect(consultaListaGenes("DNA repair")).toBeNull();
   });
 });

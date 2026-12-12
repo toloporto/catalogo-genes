@@ -20,7 +20,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 
 ## Características
 
-- Búsqueda por símbolo o nombre.
+- Búsqueda por símbolo o nombre, o por lista de símbolos separados por comas (`BRCA1, TP53, EGFR`).
 - Especies: humano, ratón, rata, zebrafish, mosca y levadura.
 - Paginación, ordenación y filtros en cliente sobre hasta 1000 resultados.
 - URL compartible con parámetros (`?gen=BRCA1&especie=human&pagina=2`).
@@ -35,7 +35,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Datos locales de respaldo si la API falla.
 - Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
   tabla accesible y alternativa textual de los gráficos.
-- Tests unitarios (Vitest, 42) y E2E (Playwright, 44; 19 de accesibilidad).
+- Tests unitarios (Vitest, 44) y E2E (Playwright, 45; 19 de accesibilidad).
 - Integración continua con GitHub Actions.
 
 ## Tecnologías

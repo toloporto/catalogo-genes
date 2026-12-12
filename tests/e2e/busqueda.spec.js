@@ -143,3 +143,21 @@ test("Pulsar Buscar estos genes ejecuta la búsqueda", async ({ page }) => {
   await expect(page.locator("#estado")).toContainText("Mostrando", { timeout: 15000 });
   await expect(page.locator("#tabla-genes tbody tr").first()).toBeVisible();
 });
+
+test("busca una lista de genes separada por comas", async ({ page }) => {
+  let consulta = "";
+  await page.route("**/mygene.info/v3/query**", (route) => {
+    consulta = new URL(route.request().url()).searchParams.get("q") || "";
+    route.fulfill({ json: { total: 2, hits: [
+      { _id: "672", symbol: "BRCA1", name: "BRCA1 DNA repair associated", taxid: 9606 },
+      { _id: "7157", symbol: "TP53", name: "tumor protein p53", taxid: 9606 }
+    ] } });
+  });
+
+  await page.goto("/");
+  await page.fill("#gen", "BRCA1, TP53");
+  await page.click('#form-busqueda button[type="submit"]');
+
+  await expect(page.locator("#tabla-genes tbody tr")).toHaveCount(2);
+  expect(consulta).toBe("symbol:BRCA1 OR symbol:TP53");
+});

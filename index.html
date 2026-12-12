@@ -241,6 +241,19 @@
         </table>
       </details>
     </section>
+
+    <!-- Ficha detalle de un gen -->
+    <dialog id="ficha-gen" class="ficha-gen" aria-labelledby="ficha-titulo">
+      <div class="ficha-cabecera">
+        <h2 id="ficha-titulo"></h2>
+        <button type="button" id="btn-cerrar-ficha" data-i18n="cerrarFicha">Cerrar</button>
+      </div>
+      <p id="ficha-estado" class="ficha-estado" role="status" aria-live="polite"></p>
+      <dl id="ficha-datos" class="ficha-datos"></dl>
+      <h3 data-i18n="fichaResumen">Resumen completo</h3>
+      <p id="ficha-resumen"></p>
+      <p id="ficha-enlaces" class="ficha-enlaces"></p>
+    </dialog>
   </main>
 
   <footer>

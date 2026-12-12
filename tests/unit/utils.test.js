@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, valorOrdenable } from "../../utils.js";
+import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -57,5 +57,32 @@ describe("valorOrdenable", () => {
   it("extrae ensembl.gene", () => {
     expect(valorOrdenable({ ensembl: { gene: "ENSG00000012048" } }, "ensembl")).toBe("ENSG00000012048");
     expect(valorOrdenable({}, "ensembl")).toBe("");
+  });
+});
+
+describe("detallesGen", () => {
+  it("normaliza un gen completo de MyGene.info", () => {
+    const d = detallesGen({
+      symbol: "BRCA1", name: "BRCA1 DNA repair associated",
+      alias: ["FANCS", "RNF53"], entrezgene: 672,
+      ensembl: { gene: "ENSG00000012048" },
+      genomic_pos: { chr: "17", start: 43044292, end: 43170245, strand: -1 },
+      taxid: 9606, type_of_gene: "protein-coding", MIM: "113705",
+      HGNC: "1100", summary: "Resumen."
+    });
+    expect(d.alias).toEqual(["FANCS", "RNF53"]);
+    expect(d.entrez).toBe("672");
+    expect(d.posicion).toBe("chr17:43044292-43170245");
+    expect(d.hebra).toBe(-1);
+    expect(d.tipo).toBe("protein-coding");
+    expect(d.mim).toBe("113705");
+  });
+
+  it("tolera campos ausentes y alias como cadena", () => {
+    const d = detallesGen({ symbol: "TP53", alias: "P53" });
+    expect(d.alias).toEqual(["P53"]);
+    expect(d.hebra).toBeNull();
+    expect(d.tipo).toBe("");
+    expect(detallesGen(null).simbolo).toBe("—");
   });
 });

@@ -28,6 +28,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Exportación a CSV y JSON de los resultados filtrados.
 - Internacionalización español/inglés.
 - Asistente IA en lenguaje natural: reglas locales sin coste y backend opcional en Cloudflare Workers AI.
+- Ficha detalle por gen: clic en el símbolo para ver alias completos, tipo, hebra, OMIM/HGNC y resumen completo, con datos extra de MyGene.info bajo demanda.
 - Modo oscuro automático según `prefers-color-scheme`.
 - PWA instalable con funcionamiento offline.
 - Gráficos interactivos con Plotly: distribución por cromosoma y posición genómica.

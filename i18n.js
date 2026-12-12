@@ -48,6 +48,16 @@ export const traducciones = {
     colTaxid: "Tax ID",
     colResumen: "Resumen",
     colEnlaces: "Enlaces",
+    verFicha: "Ver ficha de {simbolo}",
+    cerrarFicha: "Cerrar",
+    fichaCargando: "Cargando datos extra de MyGene.info…",
+    fichaSinExtra: "No se pudieron cargar datos extra; se muestra lo ya descargado.",
+    fichaTipo: "Tipo de gen",
+    fichaHebra: "Hebra",
+    fichaHebraPositiva: "Positiva (+)",
+    fichaHebraNegativa: "Negativa (−)",
+    fichaResumen: "Resumen completo",
+    fichaSinResumen: "Sin resumen disponible.",
 
     // Estados
     buscando: "Buscando…",
@@ -186,6 +196,16 @@ export const traducciones = {
     colTaxid: "Tax ID",
     colResumen: "Summary",
     colEnlaces: "Links",
+    verFicha: "View details for {simbolo}",
+    cerrarFicha: "Close",
+    fichaCargando: "Loading extra data from MyGene.info…",
+    fichaSinExtra: "Extra data could not be loaded; showing what was already downloaded.",
+    fichaTipo: "Gene type",
+    fichaHebra: "Strand",
+    fichaHebraPositiva: "Forward (+)",
+    fichaHebraNegativa: "Reverse (−)",
+    fichaResumen: "Full summary",
+    fichaSinResumen: "No summary available.",
 
     // States
     buscando: "Searching…",

@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -12,6 +12,13 @@ const btnJson = document.getElementById("btn-json");
 const estado = document.getElementById("estado");
 const tbody = document.querySelector("#tabla-genes tbody");
 const tituloResultados = document.getElementById("resultados-titulo");
+const fichaGen = document.getElementById("ficha-gen");
+const fichaTitulo = document.getElementById("ficha-titulo");
+const fichaEstado = document.getElementById("ficha-estado");
+const fichaDatos = document.getElementById("ficha-datos");
+const fichaResumen = document.getElementById("ficha-resumen");
+const fichaEnlaces = document.getElementById("ficha-enlaces");
+let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
 function enfocarResultados() {
@@ -179,7 +186,15 @@ function renderResultados(hits) {
       enlaces.push(`<a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${ensembl}" target="_blank" rel="noopener noreferrer">Ensembl</a>`);
     }
 
-    fila.appendChild(crearCelda(simbolo));
+    const celdaSimbolo = document.createElement("td");
+    const btnFicha = document.createElement("button");
+    btnFicha.type = "button";
+    btnFicha.className = "btn-ficha";
+    btnFicha.textContent = simbolo;
+    btnFicha.setAttribute("aria-label", t("verFicha", idiomaActual, { simbolo }));
+    btnFicha.addEventListener("click", () => abrirFicha(gen));
+    celdaSimbolo.appendChild(btnFicha);
+    fila.appendChild(celdaSimbolo);
     fila.appendChild(crearCelda(nombre));
     fila.appendChild(crearCelda(alias));
     fila.appendChild(crearCelda(entrez));
@@ -199,14 +214,82 @@ function renderResultados(hits) {
       // Solo cuando el foco está en la propia fila; si está en un enlace,
       // Enter ya lo activa y no debe dispararse dos veces.
       if (e.key === "Enter" && e.target === fila) {
-        const primerEnlace = fila.querySelector("a");
-        if (primerEnlace) primerEnlace.click();
+        abrirFicha(gen);
       }
     });
 
     tbody.appendChild(fila);
   });
 }
+
+// ---------- Ficha detalle de un gen ----------
+
+function pintarFicha(gen) {
+  const d = detallesGen(gen);
+  fichaTitulo.textContent = d.nombre ? `${d.simbolo} — ${d.nombre}` : d.simbolo;
+  const filas = [
+    [t("colAlias", idiomaActual), d.alias.join(", ")],
+    [t("fichaTipo", idiomaActual), d.tipo],
+    [t("colPosicion", idiomaActual), d.posicion === "—" ? "" : d.posicion],
+    [t("fichaHebra", idiomaActual),
+      d.hebra === 1 ? t("fichaHebraPositiva", idiomaActual)
+      : d.hebra === -1 ? t("fichaHebraNegativa", idiomaActual) : ""],
+    [t("colEntrez", idiomaActual), d.entrez],
+    [t("colEnsembl", idiomaActual), d.ensembl],
+    ["OMIM (MIM)", d.mim],
+    ["HGNC", d.hgnc],
+    [t("colTaxid", idiomaActual), d.taxid]
+  ];
+  fichaDatos.innerHTML = "";
+  filas.forEach(([etiqueta, valor]) => {
+    if (!valor) return;
+    const dt = document.createElement("dt");
+    dt.textContent = etiqueta;
+    const dd = document.createElement("dd");
+    dd.textContent = valor;
+    fichaDatos.append(dt, dd);
+  });
+  fichaResumen.textContent = d.resumen || t("fichaSinResumen", idiomaActual);
+  const enlaces = [];
+  if (d.entrez) enlaces.push(`<a href="https://www.ncbi.nlm.nih.gov/gene/${d.entrez}" target="_blank" rel="noopener noreferrer">NCBI</a>`);
+  if (d.ensembl) enlaces.push(`<a href="https://www.ensembl.org/Homo_sapiens/Gene/Summary?g=${d.ensembl}" target="_blank" rel="noopener noreferrer">Ensembl</a>`);
+  if (d.mim) enlaces.push(`<a href="https://www.omim.org/entry/${d.mim}" target="_blank" rel="noopener noreferrer">OMIM</a>`);
+  fichaEnlaces.innerHTML = enlaces.join(" · ");
+}
+
+// Muestra al instante lo ya descargado y pide bajo demanda los campos
+// extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
+async function abrirFicha(gen) {
+  const secuencia = ++fichaSecuencia;
+  pintarFicha(gen);
+  fichaEstado.textContent = "";
+  if (typeof fichaGen.showModal === "function" && !fichaGen.open) {
+    fichaGen.showModal();
+  } else {
+    fichaGen.setAttribute("open", "");
+  }
+  const id = gen.entrezgene || gen._id;
+  if (!id) return;
+  fichaEstado.textContent = t("fichaCargando", idiomaActual);
+  try {
+    const campos = "symbol,name,alias,summary,type_of_gene,genomic_pos,entrezgene,ensembl,taxid,MIM,HGNC";
+    const respuesta = await fetch(`https://mygene.info/v3/gene/${encodeURIComponent(id)}?fields=${campos}`);
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const extra = await respuesta.json();
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    pintarFicha({ ...gen, ...extra });
+    fichaEstado.textContent = "";
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) {
+      fichaEstado.textContent = t("fichaSinExtra", idiomaActual);
+    }
+  }
+}
+
+document.getElementById("btn-cerrar-ficha").addEventListener("click", () => {
+  fichaSecuencia++;
+  fichaGen.close();
+});
 
 function aplicarFiltros(hits) {
   const chr = filtroChr.value.trim();

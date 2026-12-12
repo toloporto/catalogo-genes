@@ -698,3 +698,40 @@ footer {
     transition: none;
   }
 }
+
+/* Ficha detalle de un gen */
+.btn-ficha {
+  min-height: 0;
+  padding: 0.15rem 0.45rem;
+  border: none;
+  background: none;
+  color: var(--color-principal);
+  font-weight: 800;
+  text-decoration: underline;
+}
+.ficha-gen {
+  width: min(42rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  border: 1px solid var(--color-borde);
+  border-radius: 16px;
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  padding: 1.25rem;
+}
+.ficha-gen::backdrop { background: rgba(0, 0, 0, 0.45); }
+.ficha-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.ficha-cabecera h2 { margin: 0; overflow-wrap: anywhere; }
+.ficha-estado { color: var(--color-texto-secundario); min-height: 1.4em; }
+.ficha-datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+}
+.ficha-datos dt { font-weight: 750; }
+.ficha-datos dd { margin: 0; overflow-wrap: anywhere; }

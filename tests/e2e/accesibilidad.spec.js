@@ -241,7 +241,7 @@ test("las filas de la tabla tienen nombre accesible y Enter no duplica la acció
   await primeraFila.focus();
   await expect(primeraFila).toBeFocused();
 
-  // Enter sobre una fila activa su primer enlace una sola vez.
+  // Enter sobre una fila abre su ficha detalle, sin activar enlaces.
   const filaConEnlace = page.locator("#tabla-genes tbody tr:has(a)").first();
   const enlace = filaConEnlace.locator("a").first();
   await enlace.evaluate((nodo) => {
@@ -252,14 +252,16 @@ test("las filas de la tabla tienen nombre accesible y Enter no duplica la acció
     });
   });
 
-  await filaConEnlace.focus();
-  await page.keyboard.press("Enter");
-  expect(await page.evaluate(() => window.__clicsEnlace)).toBe(1);
+  await filaConEnlace.press("Enter");
+  await expect(page.locator("#ficha-gen")).toBeVisible();
+  expect(await page.evaluate(() => window.__clicsEnlace)).toBe(0);
+  await page.click("#btn-cerrar-ficha");
+  await expect(page.locator("#ficha-gen")).toBeHidden();
 
-  // Enter sobre el enlace no debe disparar además el manejador de la fila.
-  await enlace.focus();
-  await page.keyboard.press("Enter");
-  expect(await page.evaluate(() => window.__clicsEnlace)).toBe(2);
+  // Enter sobre el enlace lo activa una vez y no abre además la ficha.
+  await enlace.press("Enter");
+  expect(await page.evaluate(() => window.__clicsEnlace)).toBe(1);
+  await expect(page.locator("#ficha-gen")).toBeHidden();
 });
 
 test("todos los elementos interactivos tienen un foco visible", async ({ page }) => {

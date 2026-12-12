@@ -214,6 +214,7 @@ function renderResultados(hits) {
       // Solo cuando el foco está en la propia fila; si está en un enlace,
       // Enter ya lo activa y no debe dispararse dos veces.
       if (e.key === "Enter" && e.target === fila) {
+        e.preventDefault();
         abrirFicha(gen);
       }
     });

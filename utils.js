@@ -111,3 +111,37 @@ export function consultaListaGenes(texto) {
   if (simbolos.length < 2) return null;
   return simbolos.map((simbolo) => `symbol:${simbolo}`).join(" OR ");
 }
+
+// ---------- Análisis de funciones GO ----------
+
+// Resume los términos Gene Ontology de un conjunto de genes: por cada
+// categoría (BP/MF/CC) devuelve los términos más frecuentes y qué
+// símbolos participan. Cada gen cuenta una vez por término.
+export function resumirFuncionesGO(genes, limite = 10) {
+  const resumen = { BP: new Map(), MF: new Map(), CC: new Map() };
+  (genes || []).forEach((gen) => {
+    const simbolo = gen.symbol || "—";
+    for (const categoria of ["BP", "MF", "CC"]) {
+      const terminos = gen.go?.[categoria];
+      if (!terminos) continue;
+      const lista = Array.isArray(terminos) ? terminos : [terminos];
+      const vistos = new Set();
+      lista.forEach((item) => {
+        if (!item?.id || !item?.term || vistos.has(item.id)) return;
+        vistos.add(item.id);
+        const entrada = resumen[categoria].get(item.id) ||
+          { id: item.id, termino: item.term, genes: [] };
+        entrada.genes.push(simbolo);
+        resumen[categoria].set(item.id, entrada);
+      });
+    }
+  });
+  return Object.fromEntries(
+    Object.entries(resumen).map(([categoria, mapa]) => [
+      categoria,
+      [...mapa.values()]
+        .sort((a, b) => b.genes.length - a.genes.length || a.termino.localeCompare(b.termino))
+        .slice(0, limite)
+    ])
+  );
+}

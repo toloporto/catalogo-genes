@@ -161,3 +161,26 @@ test("busca una lista de genes separada por comas", async ({ page }) => {
   await expect(page.locator("#tabla-genes tbody tr")).toHaveCount(2);
   expect(consulta).toBe("symbol:BRCA1 OR symbol:TP53");
 });
+
+test("analiza las funciones GO de los resultados", async ({ page }) => {
+  await page.route("**/mygene.info/v3/query**", (route) =>
+    route.fulfill({ json: { total: 2, hits: [
+      { _id: "672", symbol: "BRCA1", name: "BRCA1 DNA repair associated", taxid: 9606 },
+      { _id: "7157", symbol: "TP53", name: "tumor protein p53", taxid: 9606 }
+    ] } }));
+  await page.route("**/mygene.info/v3/gene", (route) =>
+    route.fulfill({ json: [
+      { _id: "672", symbol: "BRCA1", go: { BP: [{ id: "GO:0006281", term: "DNA repair" }] } },
+      { _id: "7157", symbol: "TP53", go: { BP: [{ id: "GO:0006281", term: "DNA repair" }] } }
+    ] }));
+
+  await page.goto("/");
+  await page.fill("#gen", "BRCA1, TP53");
+  await page.click('#form-busqueda button[type="submit"]');
+  await expect(page.locator("#btn-funciones")).toBeEnabled();
+  await page.click("#btn-funciones");
+
+  await expect(page.locator("#funciones-resultado")).toContainText("DNA repair");
+  await expect(page.locator("#funciones-resultado")).toContainText("BRCA1, TP53");
+  await expect(page.locator("#funciones-estado")).toContainText("Análisis de 2 genes");
+});

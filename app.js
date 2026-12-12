@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -9,6 +9,9 @@ const selectEspecie = document.getElementById("especie");
 const selectLimite = document.getElementById("limite");
 const btnCsv = document.getElementById("btn-csv");
 const btnJson = document.getElementById("btn-json");
+const btnFunciones = document.getElementById("btn-funciones");
+const funcionesEstado = document.getElementById("funciones-estado");
+const funcionesResultado = document.getElementById("funciones-resultado");
 const estado = document.getElementById("estado");
 const tbody = document.querySelector("#tabla-genes tbody");
 const tituloResultados = document.getElementById("resultados-titulo");
@@ -367,6 +370,7 @@ function refrescarVista() {
   aplicarOrden();
   renderPagina();
   actualizarGraficosConResultados(resultadosFiltrados);
+  if (btnFunciones) btnFunciones.disabled = resultadosFiltrados.length === 0;
 }
 
 function limpiarTabla() {
@@ -378,9 +382,101 @@ function limpiarTabla() {
   totalSinFiltrar = 0;
   btnCsv.disabled = true;
   btnJson.disabled = true;
+  if (btnFunciones) btnFunciones.disabled = true;
+  if (funcionesResultado) funcionesResultado.innerHTML = "";
+  if (funcionesEstado) funcionesEstado.textContent = "";
   paginacion.hidden = true;
   window.__ultimosGenesGrafico = [];
   actualizarGrafico([], selectTipoGrafico.value);
+}
+
+
+// ---------- Análisis de funciones GO ----------
+
+async function analizarFuncionesGO() {
+  const genes = resultadosFiltrados.slice(0, 100);
+  const ids = genes.map((gen) => gen._id || gen.entrezgene).filter(Boolean);
+  if (ids.length === 0) return;
+
+  btnFunciones.disabled = true;
+  funcionesEstado.textContent = t("funcionesAnalizando", idiomaActual, {
+    n: formatearNumero(ids.length, idiomaActual)
+  });
+  funcionesResultado.innerHTML = "";
+
+  try {
+    const respuesta = await fetch("https://mygene.info/v3/gene", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ ids: ids.join(","), fields: "symbol,go" })
+    });
+    if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
+    const datos = await respuesta.json();
+    const resumen = resumirFuncionesGO(Array.isArray(datos) ? datos : [], 10);
+    const totalTerminos = Object.values(resumen).flat().length;
+
+    if (totalTerminos === 0) {
+      funcionesEstado.textContent = t("funcionesSinDatos", idiomaActual);
+      return;
+    }
+
+    funcionesEstado.textContent = t("funcionesNota", idiomaActual, {
+      n: formatearNumero(ids.length, idiomaActual)
+    });
+
+    for (const categoria of ["BP", "MF", "CC"]) {
+      const terminos = resumen[categoria];
+      if (terminos.length === 0) continue;
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = t(`go${categoria}`, idiomaActual);
+      funcionesResultado.appendChild(titulo);
+
+      const tabla = document.createElement("table");
+      const caption = document.createElement("caption");
+      caption.textContent = t(`go${categoria}`, idiomaActual);
+      tabla.appendChild(caption);
+      const thead = document.createElement("thead");
+      const filaCabecera = document.createElement("tr");
+      for (const clave of ["colTerminoGO", "colNumeroGenes", "colGenesGO"]) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = t(clave, idiomaActual);
+        filaCabecera.appendChild(th);
+      }
+      thead.appendChild(filaCabecera);
+      tabla.appendChild(thead);
+
+      const cuerpo = document.createElement("tbody");
+      terminos.forEach(({ id, termino, genes: simbolos }) => {
+        const fila = document.createElement("tr");
+        const celdaTermino = document.createElement("td");
+        const enlace = document.createElement("a");
+        enlace.href = `https://amigo.geneontology.org/amigo/term/${id}`;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.textContent = `${termino} (${id})`;
+        celdaTermino.appendChild(enlace);
+        const celdaTotal = document.createElement("td");
+        celdaTotal.textContent = formatearNumero(simbolos.length, idiomaActual);
+        const celdaGenes = document.createElement("td");
+        celdaGenes.textContent = simbolos.join(", ");
+        fila.append(celdaTermino, celdaTotal, celdaGenes);
+        cuerpo.appendChild(fila);
+      });
+      tabla.appendChild(cuerpo);
+      funcionesResultado.appendChild(tabla);
+    }
+  } catch (error) {
+    console.error(error);
+    funcionesEstado.textContent = t("funcionesError", idiomaActual);
+  } finally {
+    btnFunciones.disabled = resultadosFiltrados.length === 0;
+  }
+}
+
+if (btnFunciones) {
+  btnFunciones.addEventListener("click", analizarFuncionesGO);
 }
 
 // ---------- Historial con localStorage ----------

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes } from "../../utils.js";
+import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -129,5 +129,23 @@ describe("lista de genes", () => {
     expect(consultaListaGenes("BRCA1, TP53")).toBe("symbol:BRCA1 OR symbol:TP53");
     expect(consultaListaGenes("BRCA1")).toBeNull();
     expect(consultaListaGenes("DNA repair")).toBeNull();
+  });
+});
+
+describe("resumirFuncionesGO", () => {
+  it("cuenta términos por categoría sin duplicar por gen", () => {
+    const resumen = resumirFuncionesGO([
+      { symbol: "BRCA1", go: { BP: [
+        { id: "GO:0006281", term: "DNA repair" },
+        { id: "GO:0006281", term: "DNA repair" }
+      ], CC: { id: "GO:0005634", term: "nucleus" } } },
+      { symbol: "TP53", go: { BP: [{ id: "GO:0006281", term: "DNA repair" }] } },
+      { symbol: "EGFR" }
+    ]);
+    expect(resumen.BP).toEqual([
+      { id: "GO:0006281", termino: "DNA repair", genes: ["BRCA1", "TP53"] }
+    ]);
+    expect(resumen.CC[0].genes).toEqual(["BRCA1"]);
+    expect(resumen.MF).toEqual([]);
   });
 });

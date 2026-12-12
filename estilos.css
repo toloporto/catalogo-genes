@@ -735,3 +735,23 @@ footer {
 }
 .ficha-datos dt { font-weight: 750; }
 .ficha-datos dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Análisis de funciones GO */
+#funciones-resultado { overflow-x: auto; }
+#funciones-resultado table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+#funciones-resultado caption {
+  text-align: left;
+  font-weight: 750;
+  padding: 0.5rem 0;
+}
+#funciones-resultado th,
+#funciones-resultado td {
+  border: 1px solid var(--color-borde);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}

@@ -846,7 +846,9 @@ async function cargarChembl(gen, secuencia) {
     if (!busqueda.ok) throw new Error(String(busqueda.status));
     const acceso = accesoUniProt(gen);
     const dianas = (await busqueda.json()).targets || [];
-    const diana = dianas.find((d) => acceso && (d.target_components || []).some((c) => c.accession === acceso))
+    const diana = dianas.find((d) => d.target_type === "SINGLE PROTEIN" && acceso
+        && (d.target_components || []).some((c) => c.accession === acceso))
+      || dianas.find((d) => d.target_type === "SINGLE PROTEIN" && d.organism === "Homo sapiens")
       || dianas.find((d) => d.organism === "Homo sapiens");
     if (!diana) throw new Error("sin diana");
     const mecanismos = await fetch(`https://www.ebi.ac.uk/chembl/api/data/mechanism.json?target_chembl_id=${encodeURIComponent(diana.target_chembl_id)}&limit=30`);

@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -11,6 +11,8 @@ const btnCsv = document.getElementById("btn-csv");
 const btnJson = document.getElementById("btn-json");
 const btnFunciones = document.getElementById("btn-funciones");
 const btnFuncionesCsv = document.getElementById("btn-funciones-csv");
+const btnEnriquecimiento = document.getElementById("btn-enriquecimiento");
+const enriquecimientoResultado = document.getElementById("enriquecimiento-resultado");
 let ultimoResumenGO = null;
 const funcionesEstado = document.getElementById("funciones-estado");
 const funcionesResultado = document.getElementById("funciones-resultado");
@@ -495,6 +497,7 @@ function refrescarVista() {
   renderPagina();
   actualizarGraficosConResultados(resultadosFiltrados);
   if (btnFunciones) btnFunciones.disabled = resultadosFiltrados.length === 0;
+  if (btnEnriquecimiento) btnEnriquecimiento.disabled = resultadosFiltrados.length === 0;
 }
 
 function limpiarTabla() {
@@ -616,6 +619,77 @@ async function compararGenes() {
 }
 
 document.getElementById("btn-comparar").addEventListener("click", compararGenes);
+
+
+// Enriquecimiento GO con g:Profiler: p-valores ajustados por FDR.
+async function analizarEnriquecimiento() {
+  const simbolos = [...new Set(resultadosFiltrados.slice(0, 100).map((g) => g.symbol).filter(Boolean))];
+  if (simbolos.length === 0) return;
+  btnEnriquecimiento.disabled = true;
+  enriquecimientoResultado.innerHTML = "";
+  funcionesEstado.textContent = t("enriquecimientoAnalizando", idiomaActual);
+  try {
+    const respuesta = await fetch("https://biit.cs.ut.ee/gprofiler/api/gost/profile/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        organism: ORGANISMOS_GPROFILER[selectEspecie.value] || "hsapiens",
+        query: simbolos,
+        sources: ["GO:BP", "GO:MF", "GO:CC"],
+        user_threshold: 0.05,
+        significance_threshold_method: "fdr",
+        no_evidences: true
+      })
+    });
+    if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
+    const datos = await respuesta.json();
+    const filas = resumirEnriquecimiento(datos.result, 15);
+    if (filas.length === 0) {
+      funcionesEstado.textContent = t("enriquecimientoSinDatos", idiomaActual);
+      return;
+    }
+    funcionesEstado.textContent = t("enriquecimientoNota", idiomaActual);
+    const tabla = document.createElement("table");
+    const thead = document.createElement("thead");
+    const cab = document.createElement("tr");
+    for (const clave of ["colTerminoGO", "colFuente", "colInterseccion", "colTamanoTermino", "colPValor"]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = t(clave, idiomaActual);
+      cab.appendChild(th);
+    }
+    thead.appendChild(cab);
+    tabla.appendChild(thead);
+    const cuerpo = document.createElement("tbody");
+    for (const fila of filas) {
+      const tr = document.createElement("tr");
+      const tdTermino = document.createElement("td");
+      const enlace = document.createElement("a");
+      enlace.href = `https://amigo.geneontology.org/amigo/term/${fila.id}`;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.textContent = `${fila.termino} (${fila.id})`;
+      tdTermino.appendChild(enlace);
+      const tdFuente = document.createElement("td"); tdFuente.textContent = fila.fuente;
+      const tdInter = document.createElement("td"); tdInter.textContent = `${fila.interseccion} / ${fila.consulta}`;
+      const tdTamano = document.createElement("td"); tdTamano.textContent = formatearNumero(fila.tamanoTermino, idiomaActual);
+      const tdP = document.createElement("td"); tdP.textContent = formatearPValor(fila.pValor);
+      tr.append(tdTermino, tdFuente, tdInter, tdTamano, tdP);
+      cuerpo.appendChild(tr);
+    }
+    tabla.appendChild(cuerpo);
+    enriquecimientoResultado.appendChild(tabla);
+  } catch (error) {
+    console.error(error);
+    funcionesEstado.textContent = t("enriquecimientoError", idiomaActual);
+  } finally {
+    btnEnriquecimiento.disabled = resultadosFiltrados.length === 0;
+  }
+}
+
+if (btnEnriquecimiento) {
+  btnEnriquecimiento.addEventListener("click", analizarEnriquecimiento);
+}
 
 async function analizarFuncionesGO() {
   const genes = resultadosFiltrados.slice(0, 100);

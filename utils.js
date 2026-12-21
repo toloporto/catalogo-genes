@@ -244,3 +244,39 @@ export function generarCsvGO(resumen) {
   }
   return lineas.join("\n") + "\n";
 }
+
+// --- Enriquecimiento GO con g:Profiler (p-valor ajustado por FDR) ---
+export const ORGANISMOS_GPROFILER = {
+  human: "hsapiens",
+  mouse: "mmusculus",
+  rat: "rnorvegicus",
+  zebrafish: "drerio",
+  fruitfly: "dmelanogaster",
+  yeast: "scerevisiae"
+};
+
+export function formatearPValor(p) {
+  if (p === null || p === undefined || Number.isNaN(Number(p))) return "—";
+  const valor = Number(p);
+  if (valor === 0) return "<1e-300";
+  if (valor < 0.001) return valor.toExponential(2);
+  return valor.toFixed(4);
+}
+
+export function resumirEnriquecimiento(resultados, limite = 15) {
+  return (Array.isArray(resultados) ? resultados : [])
+    .filter((r) => r && r.native && typeof r.p_value === "number")
+    .slice()
+    .sort((a, b) => a.p_value - b.p_value)
+    .slice(0, limite)
+    .map((r) => ({
+      id: r.native,
+      termino: r.name || r.native,
+      fuente: r.source || "",
+      interseccion: r.intersection_size ?? 0,
+      consulta: r.query_size ?? 0,
+      tamanoTermino: r.term_size ?? 0,
+      pValor: r.p_value,
+      menosLog10: r.p_value > 0 ? -Math.log10(r.p_value) : 300
+    }));
+}

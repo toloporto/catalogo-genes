@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -213,5 +213,22 @@ describe("generarCsvGO", () => {
     const csv = generarCsvGO({ BP: [{ id: "GO:1", termino: "reparación; ADN", genes: ["BRCA1", "TP53"] }], MF: [], CC: [] });
     expect(csv).toContain("categoria;id_go;termino;n_genes;genes");
     expect(csv).toContain('BP;GO:1;"reparación; ADN";2;"BRCA1, TP53"');
+  });
+});
+
+describe("enriquecimiento GO", () => {
+  it("formatea p-valores", () => {
+    expect(formatearPValor(0.001065)).toBe("0.0011");
+    expect(formatearPValor(0.0000012)).toBe("1.20e-6");
+    expect(formatearPValor(null)).toBe("—");
+  });
+  it("ordena por p-valor y mapea organismos", () => {
+    const filas = resumirEnriquecimiento([
+      { native: "GO:2", name: "b", source: "GO:BP", p_value: 0.01, intersection_size: 2, query_size: 3, term_size: 100 },
+      { native: "GO:1", name: "a", source: "GO:MF", p_value: 0.001, intersection_size: 3, query_size: 3, term_size: 50 }
+    ]);
+    expect(filas[0].id).toBe("GO:1");
+    expect(ORGANISMOS_GPROFILER.human).toBe("hsapiens");
+    expect(ORGANISMOS_GPROFILER.yeast).toBe("scerevisiae");
   });
 });

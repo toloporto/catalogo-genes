@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -281,5 +281,19 @@ describe("Reactome y FASTA", () => {
       .toEqual([{ id: "R-HSA-1221632", nombre: "Meiotic synapsis" }]);
     expect(urlFastaProteina("P38398")).toContain("P38398.fasta");
     expect(urlFastaGenomica("ENSG00000012048")).toContain("ENSG00000012048");
+  });
+});
+
+describe("Interpretador de variantes", () => {
+  it("construye URL VEP y resume AlphaMissense", () => {
+    expect(urlVepVariante("rs55770810")).toContain("/vep/human/id/rs55770810");
+    expect(urlVepVariante("BRCA1")).toBeNull();
+    const resumen = resumirVariante([{ seq_region_name: "17", start: 43063931,
+      colocated_variants: [{ clin_sig: ["pathogenic"] }],
+      transcript_consequences: [{ gene_symbol: "BRCA1", consequence_terms: ["missense_variant"],
+        amino_acids: "R/W", protein_start: 1699,
+        alphamissense: { am_pathogenicity: 0.8237, am_class: "likely_pathogenic" } }] }]);
+    expect(resumen.consecuencias[0].alphamissense).toBe(0.8237);
+    expect(resumen.clinvar).toEqual(["pathogenic"]);
   });
 });

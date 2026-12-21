@@ -373,3 +373,42 @@ export function urlFastaProteina(acceso) {
 export function urlFastaGenomica(ensemblId) {
   return `https://rest.ensembl.org/sequence/id/${encodeURIComponent(ensemblId)}?type=genomic;content-type=text/x-fasta`;
 }
+
+// --- Interpretador de variantes (Ensembl VEP + AlphaMissense) ---
+export function urlVepVariante(entrada) {
+  const texto = String(entrada || "").trim();
+  if (/^rs\d+$/i.test(texto)) {
+    return `https://rest.ensembl.org/vep/human/id/${encodeURIComponent(texto.toLowerCase())}?AlphaMissense=1`;
+  }
+  if (texto.includes(":c.") || texto.includes(":g.")) {
+    return `https://rest.ensembl.org/vep/human/hgvs/${encodeURIComponent(texto)}?AlphaMissense=1`;
+  }
+  return null;
+}
+
+export function resumirVariante(datos) {
+  const registro = Array.isArray(datos) ? datos[0] : datos;
+  if (!registro) return null;
+  const consecuencias = (registro.transcript_consequences || [])
+    .filter((c) => c.gene_symbol)
+    .map((c) => ({
+      gen: c.gene_symbol,
+      consecuencia: (c.consequence_terms || []).join(", "),
+      aminoacidos: c.amino_acids || "",
+      posicionProteina: c.protein_start || null,
+      alphamissense: c.alphamissense ? c.alphamissense.am_pathogenicity : null,
+      claseAlphaMissense: c.alphamissense ? c.alphamissense.am_class : "",
+      sift: c.sift_prediction || "",
+      polyphen: c.polyphen_prediction || ""
+    }))
+    .sort((a, b) => (b.alphamissense ?? -1) - (a.alphamissense ?? -1))
+    .slice(0, 8);
+  const clinvar = [...new Set((registro.colocated_variants || [])
+    .flatMap((v) => v.clin_sig || []))];
+  return {
+    posicion: registro.seq_region_name && registro.start
+      ? `chr${registro.seq_region_name}:${registro.start}` : "",
+    consecuencias,
+    clinvar
+  };
+}

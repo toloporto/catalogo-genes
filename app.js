@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -828,6 +828,61 @@ async function compararGenes() {
     comparadorEstado.textContent = t("comparadorError", idiomaActual);
   }
 }
+
+
+// Interpretador de variantes: Ensembl VEP con AlphaMissense y ClinVar.
+const varianteEntrada = document.getElementById("variante-entrada");
+const varianteEstado = document.getElementById("variante-estado");
+const varianteResultado = document.getElementById("variante-resultado");
+document.getElementById("btn-variante").addEventListener("click", async () => {
+  const url = urlVepVariante(varianteEntrada.value);
+  varianteResultado.innerHTML = "";
+  if (!url) {
+    varianteEstado.textContent = t("varianteInvalida", idiomaActual);
+    return;
+  }
+  varianteEstado.textContent = t("varianteBuscando", idiomaActual);
+  try {
+    const respuesta = await fetch(url, { headers: { Accept: "application/json" } });
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const resumen = resumirVariante(await respuesta.json());
+    if (!resumen || resumen.consecuencias.length === 0) {
+      varianteEstado.textContent = t("varianteSinDatos", idiomaActual);
+      return;
+    }
+    varianteEstado.textContent = resumen.posicion;
+    const tabla = document.createElement("table");
+    const cabecera = document.createElement("tr");
+    for (const clave of ["varianteGen", "varianteConsecuencia", "varianteCambio", "AlphaMissense", "SIFT", "PolyPhen"]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = clave.startsWith("variante") ? t(clave, idiomaActual) : clave;
+      cabecera.appendChild(th);
+    }
+    tabla.appendChild(cabecera);
+    for (const c of resumen.consecuencias) {
+      const fila = document.createElement("tr");
+      const valores = [c.gen, c.consecuencia,
+        c.aminoacidos && c.posicionProteina ? `${c.aminoacidos} (${c.posicionProteina})` : c.aminoacidos,
+        c.alphamissense !== null ? `${c.alphamissense.toFixed(3)} ${c.claseAlphaMissense}` : "—",
+        c.sift || "—", c.polyphen || "—"];
+      for (const valor of valores) {
+        const td = document.createElement("td");
+        td.textContent = valor;
+        fila.appendChild(td);
+      }
+      tabla.appendChild(fila);
+    }
+    varianteResultado.appendChild(tabla);
+    if (resumen.clinvar.length > 0) {
+      const p = document.createElement("p");
+      p.textContent = `${t("varianteClinvar", idiomaActual)}: ${resumen.clinvar.join(", ")}`;
+      varianteResultado.appendChild(p);
+    }
+  } catch {
+    varianteEstado.textContent = t("varianteSinDatos", idiomaActual);
+  }
+});
 
 document.getElementById("btn-comparar").addEventListener("click", compararGenes);
 

@@ -261,6 +261,19 @@
     </section>
 
     <!-- Comparador de dos genes -->
+    <section aria-labelledby="variante-titulo">
+      <h2 id="variante-titulo" data-i18n="varianteTitulo">Interpretador de variantes</h2>
+      <p data-i18n="varianteDescripcion">Pega un rsID (rs55770810) o un HGVS de transcrito (ENST00000357654:c.5095C&gt;T) y consulta ClinVar y AlphaMissense vía Ensembl VEP. Orientativo; no es consejo médico.</p>
+      <div class="comparador-form">
+        <label><span data-i18n="varianteEtiqueta">Variante</span>
+          <input type="text" id="variante-entrada" placeholder="rs55770810" autocomplete="off">
+        </label>
+        <button type="button" id="btn-variante" data-i18n="varianteBoton">Interpretar</button>
+      </div>
+      <p id="variante-estado" role="status" aria-live="polite"></p>
+      <div id="variante-resultado"></div>
+    </section>
+
     <section aria-labelledby="comparador-titulo">
       <h2 id="comparador-titulo" data-i18n="comparadorTitulo">Comparador de dos genes</h2>
       <p data-i18n="comparadorDescripcion">Compara dos genes de la especie elegida: tipo, posición, longitud y funciones GO compartidas.</p>

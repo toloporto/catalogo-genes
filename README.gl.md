@@ -63,7 +63,7 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 
 ## Usos
 
-Manual completo de usuario (en español): [MANUAL.md](MANUAL.md).
+Manual completo de usuario: [MANUAL.gl.md](MANUAL.gl.md).
 
 - **Explorar un xene**: busca `BRCA1`, fai clic no seu símbolo e percorre a
   ficha: ortólogos nas 6 especies, variantes ClinVar, enfermidades asociadas,

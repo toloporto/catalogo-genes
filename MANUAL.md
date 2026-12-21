@@ -1,5 +1,7 @@
 # Manual de usuario — Catálogo de genes
 
+[Español](MANUAL.md) · [English](MANUAL.en.md) · [Galego](MANUAL.gl.md)
+
 Guía completa de uso de **Catálogo de genes**, la plataforma web de análisis
 genómico con datos abiertos. Demo: https://toloporto.github.io/catalogo-genes/
 

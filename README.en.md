@@ -63,7 +63,7 @@ Direct example: [search BRCA1 in human](https://toloporto.github.io/catalogo-gen
 
 ## Uses
 
-Full user manual (Spanish): [MANUAL.md](MANUAL.md).
+Full user manual: [MANUAL.en.md](MANUAL.en.md).
 
 - **Explore a gene**: search `BRCA1`, click its symbol and walk through the
   card: orthologs across the 6 species, ClinVar variants, associated

@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -32,6 +32,8 @@ const fichaOrtologos = document.getElementById("ficha-ortologos");
 const fichaClinvar = document.getElementById("ficha-clinvar");
 const fichaOpenTargets = document.getElementById("ficha-opentargets");
 const fichaAlphaFold = document.getElementById("ficha-alphafold");
+const fichaReactome = document.getElementById("ficha-reactome");
+const fichaFasta = document.getElementById("ficha-fasta");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -325,6 +327,8 @@ async function cargarClinVar(gen, secuencia) {
   fichaClinvar.innerHTML = "";
   fichaOpenTargets.innerHTML = "";
   fichaAlphaFold.innerHTML = "";
+  fichaReactome.innerHTML = "";
+  fichaFasta.innerHTML = "";
   const taxid = Number(gen.taxid);
   if (taxid && taxid !== 9606) {
     fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
@@ -495,6 +499,82 @@ async function cargarAlphaFold(gen, secuencia) {
   }
 }
 
+
+// Rutas biológicas Reactome a partir del acceso UniProt.
+async function cargarReactome(gen, secuencia) {
+  fichaReactome.innerHTML = "";
+  const acceso = accesoUniProt(gen);
+  if (!acceso) {
+    fichaReactome.textContent = t("reactomeSinDatos", idiomaActual);
+    return;
+  }
+  fichaReactome.textContent = t("reactomeCargando", idiomaActual);
+  try {
+    const especie = gen.taxid ? `?species=${encodeURIComponent(gen.taxid)}` : "";
+    const respuesta = await fetch(`https://reactome.org/ContentService/data/mapping/UniProt/${encodeURIComponent(acceso)}/pathways${especie}`);
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const datos = await respuesta.json();
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    const rutas = resumirRutasReactome(datos, 10);
+    fichaReactome.innerHTML = "";
+    if (rutas.length === 0) {
+      fichaReactome.textContent = t("reactomeSinDatos", idiomaActual);
+      return;
+    }
+    const ul = document.createElement("ul");
+    for (const ruta of rutas) {
+      const li = document.createElement("li");
+      const enlace = document.createElement("a");
+      enlace.href = `https://reactome.org/PathwayBrowser/#/${encodeURIComponent(ruta.id)}`;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.textContent = `${ruta.nombre} (${ruta.id})`;
+      li.appendChild(enlace);
+      ul.appendChild(li);
+    }
+    fichaReactome.appendChild(ul);
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) {
+      fichaReactome.textContent = t("reactomeSinDatos", idiomaActual);
+    }
+  }
+}
+
+// Descarga FASTA: proteína desde UniProt y genómica desde Ensembl.
+function pintarFasta(gen) {
+  fichaFasta.innerHTML = "";
+  const acceso = accesoUniProt(gen);
+  const ensemblId = gen.ensembl?.gene || (typeof gen.ensembl === "string" ? gen.ensembl : null);
+  const enlaces = [];
+  if (acceso) enlaces.push([t("fastaProteina", idiomaActual), urlFastaProteina(acceso), `${gen.symbol || acceso}_proteina.fasta`]);
+  if (ensemblId) enlaces.push([t("fastaGenomica", idiomaActual), urlFastaGenomica(ensemblId), `${gen.symbol || ensemblId}_genomica.fasta`]);
+  if (enlaces.length === 0) {
+    fichaFasta.textContent = t("fastaSinDatos", idiomaActual);
+    return;
+  }
+  enlaces.forEach(([texto, url, nombre], indice) => {
+    if (indice > 0) fichaFasta.appendChild(document.createTextNode(" · "));
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = texto;
+    boton.addEventListener("click", async () => {
+      try {
+        const respuesta = await fetch(url, { headers: { Accept: "text/x-fasta" } });
+        if (!respuesta.ok) throw new Error(String(respuesta.status));
+        const blob = await respuesta.blob();
+        const enlace = document.createElement("a");
+        enlace.href = URL.createObjectURL(blob);
+        enlace.download = nombre;
+        enlace.click();
+        URL.revokeObjectURL(enlace.href);
+      } catch {
+        window.open(url, "_blank", "noopener");
+      }
+    });
+    fichaFasta.appendChild(boton);
+  });
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
@@ -538,6 +618,8 @@ async function abrirFicha(gen) {
     cargarClinVar({ ...gen, ...extra }, secuencia);
     cargarOpenTargets({ ...gen, ...extra }, secuencia);
     cargarAlphaFold({ ...gen, ...extra }, secuencia);
+    cargarReactome({ ...gen, ...extra }, secuencia);
+    pintarFasta({ ...gen, ...extra });
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

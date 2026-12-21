@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -272,5 +272,14 @@ describe("AlphaFold", () => {
       pdbUrl: "https://example.org/AF-P38398-F1.pdb" }]);
     expect(resumen.plddtMedio).toBe(41.59);
     expect(resumen.muyBaja).toBe(80);
+  });
+});
+
+describe("Reactome y FASTA", () => {
+  it("resume rutas y construye URLs FASTA", () => {
+    expect(resumirRutasReactome([{ stId: "R-HSA-1221632", displayName: "Meiotic synapsis" }]))
+      .toEqual([{ id: "R-HSA-1221632", nombre: "Meiotic synapsis" }]);
+    expect(urlFastaProteina("P38398")).toContain("P38398.fasta");
+    expect(urlFastaGenomica("ENSG00000012048")).toContain("ENSG00000012048");
   });
 });

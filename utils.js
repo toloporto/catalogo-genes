@@ -357,3 +357,19 @@ export function resumirAlphaFold(datos) {
     version: modelo.latestVersion || ""
   };
 }
+
+// --- Rutas Reactome y descarga FASTA ---
+export function resumirRutasReactome(datos, limite = 10) {
+  return (Array.isArray(datos) ? datos : [])
+    .filter((ruta) => ruta && ruta.stId && ruta.displayName)
+    .slice(0, limite)
+    .map((ruta) => ({ id: ruta.stId, nombre: ruta.displayName }));
+}
+
+export function urlFastaProteina(acceso) {
+  return `https://rest.uniprot.org/uniprotkb/${encodeURIComponent(acceso)}.fasta`;
+}
+
+export function urlFastaGenomica(ensemblId) {
+  return `https://rest.ensembl.org/sequence/id/${encodeURIComponent(ensemblId)}?type=genomic;content-type=text/x-fasta`;
+}

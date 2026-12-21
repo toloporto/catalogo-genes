@@ -42,6 +42,9 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
       fractionPlddtConfident: 0.063, fractionPlddtLow: 0.022, fractionPlddtVeryLow: 0.804,
       pdbUrl: "https://alphafold.ebi.ac.uk/files/AF-P38398-F1-model_v6.pdb" }] }));
 
+  await page.route("**/reactome.org/ContentService/**", (route) =>
+    route.fulfill({ json: [{ stId: "R-HSA-1221632", displayName: "Meiotic synapsis" }] }));
+
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
 
@@ -63,6 +66,9 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("0.84");
   await expect(ficha).toContainText("Estructura predicha (AlphaFold)");
   await expect(ficha).toContainText("41.6");
+  await expect(ficha).toContainText("Rutas biológicas (Reactome)");
+  await expect(ficha).toContainText("Meiotic synapsis (R-HSA-1221632)");
+  await expect(ficha).toContainText("Descargar proteína (UniProt)");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -230,5 +230,18 @@ describe("enriquecimiento GO", () => {
     expect(filas[0].id).toBe("GO:1");
     expect(ORGANISMOS_GPROFILER.human).toBe("hsapiens");
     expect(ORGANISMOS_GPROFILER.yeast).toBe("scerevisiae");
+  });
+});
+
+describe("informe automático", () => {
+  const filas = [{ id: "GO:0031625", termino: "ubiquitin protein ligase binding", pValor: 0.000321 }];
+  it("construye un prompt dentro del límite del Worker", () => {
+    const prompt = construirPromptInforme(["BRCA1", "TP53", "EGFR"], filas, "es");
+    expect(prompt).toContain("BRCA1");
+    expect(prompt).toContain("GO:0031625");
+    expect(prompt.length).toBeLessThanOrEqual(500);
+  });
+  it("genera informe local de respaldo", () => {
+    expect(informeLocal(["BRCA1"], filas, "gl")).toContain("Informe local");
   });
 });

@@ -280,3 +280,30 @@ export function resumirEnriquecimiento(resultados, limite = 15) {
       menosLog10: r.p_value > 0 ? -Math.log10(r.p_value) : 300
     }));
 }
+
+// --- Informe automático a partir del enriquecimiento GO ---
+export function construirPromptInforme(simbolos, filas, idioma = "es") {
+  const terminos = (filas || []).slice(0, 5)
+    .map((f) => `${f.termino} (${f.id}, p=${formatearPValor(f.pValor)})`)
+    .join("; ");
+  const genes = (simbolos || []).slice(0, 20).join(", ");
+  const textos = {
+    es: `Redacta un informe breve (máx. 180 palabras) sobre los genes ${genes}. Términos GO enriquecidos (FDR): ${terminos}. Explica qué comparten, qué sugiere biológicamente y una cautela. No inventes datos fuera de estos términos.`,
+    en: `Write a short report (max. 180 words) on the genes ${genes}. Enriched GO terms (FDR): ${terminos}. Explain what they share, what it suggests biologically and one caveat. Do not invent data beyond these terms.`,
+    gl: `Redacta un informe breve (máx. 180 palabras) sobre os xenes ${genes}. Termos GO enriquecidos (FDR): ${terminos}. Explica que comparten, que suxire bioloxicamente e unha cautela. Non inventes datos fóra destes termos.`
+  };
+  return (textos[idioma] || textos.es).slice(0, 500);
+}
+
+export function informeLocal(simbolos, filas, idioma = "es") {
+  const genes = (simbolos || []).join(", ");
+  const top = (filas || []).slice(0, 3)
+    .map((f) => `${f.termino} (${f.id}, p=${formatearPValor(f.pValor)})`)
+    .join("; ");
+  const textos = {
+    es: `Informe local: los genes ${genes} comparten términos GO significativamente enriquecidos: ${top}. Esto sugiere funciones comunes relacionadas con esos procesos. Cautela: el enriquecimiento depende de la lista de genes y de las anotaciones GO; verifica en NCBI o Ensembl.`,
+    en: `Local report: the genes ${genes} share significantly enriched GO terms: ${top}. This suggests common functions related to those processes. Caveat: enrichment depends on the gene list and GO annotations; verify in NCBI or Ensembl.`,
+    gl: `Informe local: os xenes ${genes} comparten termos GO significativamente enriquecidos: ${top}. Isto suxire funcións comúns relacionadas con eses procesos. Cautela: o enriquecemento depende da lista de xenes e das anotacións GO; verifica en NCBI ou Ensembl.`
+  };
+  return textos[idioma] || textos.es;
+}

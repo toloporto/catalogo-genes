@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -13,6 +13,9 @@ const btnFunciones = document.getElementById("btn-funciones");
 const btnFuncionesCsv = document.getElementById("btn-funciones-csv");
 const btnEnriquecimiento = document.getElementById("btn-enriquecimiento");
 const enriquecimientoResultado = document.getElementById("enriquecimiento-resultado");
+const btnInformeIA = document.getElementById("btn-informe-ia");
+const informeIA = document.getElementById("informe-ia");
+let ultimoEnriquecimiento = null;
 let ultimoResumenGO = null;
 const funcionesEstado = document.getElementById("funciones-estado");
 const funcionesResultado = document.getElementById("funciones-resultado");
@@ -644,6 +647,8 @@ async function analizarEnriquecimiento() {
     if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
     const datos = await respuesta.json();
     const filas = resumirEnriquecimiento(datos.result, 15);
+    ultimoEnriquecimiento = { simbolos, filas };
+    if (btnInformeIA) btnInformeIA.disabled = filas.length === 0;
     if (filas.length === 0) {
       funcionesEstado.textContent = t("enriquecimientoSinDatos", idiomaActual);
       return;
@@ -689,6 +694,37 @@ async function analizarEnriquecimiento() {
 
 if (btnEnriquecimiento) {
   btnEnriquecimiento.addEventListener("click", analizarEnriquecimiento);
+}
+
+
+// Informe automático: la IA redacta a partir de los términos enriquecidos;
+// si el backend no responde, se genera un informe local con los mismos datos.
+async function generarInformeIA() {
+  if (!ultimoEnriquecimiento) return;
+  const { simbolos, filas } = ultimoEnriquecimiento;
+  btnInformeIA.disabled = true;
+  informeIA.innerHTML = "";
+  const estadoInforme = document.createElement("p");
+  estadoInforme.textContent = t("informeGenerando", idiomaActual);
+  informeIA.appendChild(estadoInforme);
+  let texto = "";
+  try {
+    const datos = await preguntarIA(construirPromptInforme(simbolos, filas, idiomaActual), idiomaActual);
+    texto = datos.fuente === "local" ? informeLocal(simbolos, filas, idiomaActual) : (datos.respuesta || "");
+  } catch {
+    texto = informeLocal(simbolos, filas, idiomaActual);
+  }
+  informeIA.innerHTML = "";
+  const titulo = document.createElement("h3");
+  titulo.textContent = t("informeTitulo", idiomaActual);
+  const parrafo = document.createElement("p");
+  parrafo.textContent = texto || informeLocal(simbolos, filas, idiomaActual);
+  informeIA.append(titulo, parrafo);
+  btnInformeIA.disabled = false;
+}
+
+if (btnInformeIA) {
+  btnInformeIA.addEventListener("click", generarInformeIA);
 }
 
 async function analizarFuncionesGO() {

@@ -142,6 +142,8 @@ catalogo-genes/
 
 ## Usos
 
+Manual completo de usuario: [MANUAL.md](MANUAL.md).
+
 - **Explorar un gen**: busca `BRCA1`, haz clic en su símbolo y recorre la ficha:
   ortólogos en las 6 especies, variantes ClinVar, enfermedades asociadas,
   estructura AlphaFold con su confianza, rutas Reactome y descarga FASTA.

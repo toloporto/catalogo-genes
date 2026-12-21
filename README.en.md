@@ -34,7 +34,7 @@ Direct example: [search BRCA1 in human](https://toloporto.github.io/catalogo-gen
 - Ortholog matrix in the card: the equivalent gene in all 6 species according to HomoloGene, with symbol, name and position.
 - ClinVar variants in human gene cards: total, pathogenic, uncertain significance (VUS) and benign counts via NCBI E-utilities, with a link to ClinVar.
 - Associated diseases in human gene cards via Open Targets, with association scores.
-- AlphaFold predicted structure in the card: mean pLDDT, per-residue confidence and PDB download.
+- AlphaFold predicted structure in the card: mean pLDDT, per-residue confidence, 3D viewer coloured by pLDDT and PDB download.
 - Reactome biological pathways and FASTA download (UniProt protein and Ensembl genomic) in the card.
 - Variant interpreter: rsID or HGVS with ClinVar and AlphaMissense via Ensembl VEP.
 - Two-gene comparator: type, position, length, aliases, GO terms and shared GO functions.

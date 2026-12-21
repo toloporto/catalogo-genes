@@ -62,7 +62,9 @@ arriba a abaixo atoparás:
    A puntuación vai de 0 a 1; canto maior, máis evidencia acumulada.
 5. **Estrutura predita (AlphaFold)**: pLDDT medio da proteína e confianza por
    residuo en porcentaxes (moi alta, alta, baixa, moi baixa), con ligazón á
-   estrutura e descarga do ficheiro PDB. Un pLDDT baixo adoita indicar rexións
+   estrutura, un botón **«Ver estrutura 3D»** que renderiza a proteína no
+   navegador coloreada por confianza pLDDT (azul = moi alta, vermello = moi
+   baixa; podes xirala e facer zoom co rato) e descarga do ficheiro PDB. Un pLDDT baixo adoita indicar rexións
    desordenadas, non necesariamente un erro de predición.
 6. **Rutas biolóxicas (Reactome)**: as dez primeiras rutas curadas nas que
    participa o xene, enlazadas ao PathwayBrowser de Reactome.

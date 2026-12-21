@@ -66,6 +66,7 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("0.84");
   await expect(ficha).toContainText("Estructura predicha (AlphaFold)");
   await expect(ficha).toContainText("41.6");
+  await expect(ficha).toContainText("Ver estructura 3D");
   await expect(ficha).toContainText("Rutas biológicas (Reactome)");
   await expect(ficha).toContainText("Meiotic synapsis (R-HSA-1221632)");
   await expect(ficha).toContainText("Descargar proteína (UniProt)");

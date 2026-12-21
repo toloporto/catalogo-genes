@@ -40,7 +40,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Enriquecimiento GO con g:Profiler: p-valores ajustados por FDR (Benjamini-Hochberg) para las 6 especies.
 - Informe automático con IA a partir del enriquecimiento GO, con respaldo local si el backend no responde.
 - Enfermedades asociadas en la ficha de genes humanos vía Open Targets, con puntuación de asociación.
-- Estructura predicha AlphaFold en la ficha: pLDDT medio, confianza por residuo y descarga PDB.
+- Estructura predicha AlphaFold en la ficha: pLDDT medio, confianza por residuo, visor 3D coloreado por pLDDT y descarga PDB.
 - Rutas biológicas Reactome y descarga FASTA (proteína UniProt y genómica Ensembl) en la ficha.
 - Interpretador de variantes: rsID o HGVS con ClinVar y AlphaMissense vía Ensembl VEP.
 - Modo oscuro automático según `prefers-color-scheme`.

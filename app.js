@@ -491,6 +491,12 @@ async function cargarAlphaFold(gen, secuencia) {
       enlacePdb.rel = "noopener noreferrer";
       enlacePdb.textContent = t("alphaFoldPdb", idiomaActual);
       fichaAlphaFold.append(separador, enlacePdb);
+      const contenedor3d = document.createElement("div");
+      const boton3d = document.createElement("button");
+      boton3d.type = "button";
+      boton3d.textContent = t("alphaFold3d", idiomaActual);
+      boton3d.addEventListener("click", () => mostrarEstructura3D(resumen.pdbUrl, contenedor3d, boton3d));
+      fichaAlphaFold.append(document.createElement("br"), boton3d, contenedor3d);
     }
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
@@ -499,6 +505,44 @@ async function cargarAlphaFold(gen, secuencia) {
   }
 }
 
+
+
+// Visor 3D AlphaFold: carga 3Dmol.js bajo demanda y colorea por pLDDT (factor B).
+let promesa3Dmol = null;
+function cargar3Dmol() {
+  if (!promesa3Dmol) {
+    promesa3Dmol = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://3dmol.csb.pitt.edu/build/3Dmol-min.js";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  return promesa3Dmol;
+}
+
+async function mostrarEstructura3D(pdbUrl, contenedor, boton) {
+  boton.disabled = true;
+  boton.textContent = t("alphaFold3dCargando", idiomaActual);
+  try {
+    await cargar3Dmol();
+    const respuesta = await fetch(pdbUrl);
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const pdb = await respuesta.text();
+    contenedor.style.height = "320px";
+    contenedor.style.position = "relative";
+    const visor = window.$3Dmol.createViewer(contenedor, { backgroundColor: "white" });
+    visor.addModel(pdb, "pdb");
+    visor.setStyle({}, { cartoon: { colorscheme: { prop: "b", gradient: "roygb", min: 50, max: 100 } } });
+    visor.zoomTo();
+    visor.render();
+    boton.remove();
+  } catch {
+    boton.disabled = false;
+    boton.textContent = t("alphaFold3d", idiomaActual);
+  }
+}
 
 // Rutas biológicas Reactome a partir del acceso UniProt.
 async function cargarReactome(gen, secuencia) {

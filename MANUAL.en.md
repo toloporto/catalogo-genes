@@ -62,7 +62,9 @@ bottom you will find:
    run from 0 to 1; higher means more accumulated evidence.
 5. **Predicted structure (AlphaFold)**: the protein's mean pLDDT and
    per-residue confidence in percentages (very high, high, low, very low),
-   with a link to the structure and PDB download. A low pLDDT usually
+   with a link to the structure, a **"View 3D structure"** button that renders
+   the protein in the browser coloured by pLDDT confidence (blue = very high,
+   red = very low; drag to rotate, scroll to zoom) and PDB download. A low pLDDT usually
    indicates disordered regions, not necessarily a prediction error.
 6. **Biological pathways (Reactome)**: the first ten curated pathways the gene
    takes part in, linked to the Reactome PathwayBrowser.

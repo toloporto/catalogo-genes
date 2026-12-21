@@ -34,7 +34,7 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Matriz de ortólogos na ficha: o xene equivalente nas 6 especies segundo HomoloGene, con símbolo, nome e posición.
 - Variantes ClinVar na ficha de xenes humanos: recontos total, patoxénicas, de significado incerto (VUS) e benignas vía NCBI E-utilities, con ligazón a ClinVar.
 - Enfermidades asociadas na ficha de xenes humanos vía Open Targets, con puntuación de asociación.
-- Estrutura predita AlphaFold na ficha: pLDDT medio, confianza por residuo e descarga PDB.
+- Estrutura predita AlphaFold na ficha: pLDDT medio, confianza por residuo, visor 3D coloreado por pLDDT e descarga PDB.
 - Rutas biolóxicas Reactome e descarga FASTA (proteína UniProt e xenómica Ensembl) na ficha.
 - Interpretador de variantes: rsID ou HGVS con ClinVar e AlphaMissense vía Ensembl VEP.
 - Comparador de dous xenes: tipo, posición, lonxitude, alias, termos GO e funcións GO compartidas.

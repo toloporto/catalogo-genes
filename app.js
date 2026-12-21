@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -21,6 +21,7 @@ const fichaEstado = document.getElementById("ficha-estado");
 const fichaDatos = document.getElementById("ficha-datos");
 const fichaResumen = document.getElementById("ficha-resumen");
 const fichaEnlaces = document.getElementById("ficha-enlaces");
+const fichaOrtologos = document.getElementById("ficha-ortologos");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -261,11 +262,58 @@ function pintarFicha(gen) {
   fichaEnlaces.innerHTML = enlaces.join(" · ");
 }
 
+
+// Matriz de ortólogos: una fila por especie del catálogo, con el gen
+// equivalente según HomoloGene o el aviso de que no consta.
+function pintarOrtologos(matriz, detalles) {
+  fichaOrtologos.innerHTML = "";
+  const tabla = document.createElement("table");
+  const thead = document.createElement("thead");
+  const cabecera = document.createElement("tr");
+  for (const clave of ["colEspecie", "colSimbolo", "colNombre", "colPosicion"]) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = t(clave, idiomaActual);
+    cabecera.appendChild(th);
+  }
+  thead.appendChild(cabecera);
+  tabla.appendChild(thead);
+  const cuerpo = document.createElement("tbody");
+  matriz.forEach(({ clave, entrez }) => {
+    const fila = document.createElement("tr");
+    const gen = entrez ? detalles.get(entrez) : null;
+    const celdaEspecie = document.createElement("th");
+    celdaEspecie.scope = "row";
+    celdaEspecie.textContent = t(clave, idiomaActual);
+    fila.appendChild(celdaEspecie);
+    const celdaSimbolo = document.createElement("td");
+    if (gen?.symbol) {
+      const enlace = document.createElement("a");
+      enlace.href = `https://www.ncbi.nlm.nih.gov/gene/${entrez}`;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.textContent = gen.symbol;
+      celdaSimbolo.appendChild(enlace);
+    } else {
+      celdaSimbolo.textContent = "—";
+    }
+    const celdaNombre = document.createElement("td");
+    celdaNombre.textContent = gen?.name || t("ortologosSinDatos", idiomaActual);
+    const celdaPosicion = document.createElement("td");
+    celdaPosicion.textContent = gen ? formatearPosicion(gen.genomic_pos) : "—";
+    fila.append(celdaSimbolo, celdaNombre, celdaPosicion);
+    cuerpo.appendChild(fila);
+  });
+  tabla.appendChild(cuerpo);
+  fichaOrtologos.appendChild(tabla);
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
   const secuencia = ++fichaSecuencia;
   pintarFicha(gen);
+  fichaOrtologos.innerHTML = "";
   fichaEstado.textContent = "";
   if (typeof fichaGen.showModal === "function" && !fichaGen.open) {
     fichaGen.showModal();
@@ -276,13 +324,29 @@ async function abrirFicha(gen) {
   if (!id) return;
   fichaEstado.textContent = t("fichaCargando", idiomaActual);
   try {
-    const campos = "symbol,name,alias,summary,type_of_gene,genomic_pos,entrezgene,ensembl,taxid,MIM,HGNC";
+    const campos = "symbol,name,alias,summary,type_of_gene,genomic_pos,entrezgene,ensembl,taxid,MIM,HGNC,homologene";
     const respuesta = await fetch(`https://mygene.info/v3/gene/${encodeURIComponent(id)}?fields=${campos}`);
     if (!respuesta.ok) throw new Error(String(respuesta.status));
     const extra = await respuesta.json();
     if (secuencia !== fichaSecuencia || !fichaGen.open) return;
     pintarFicha({ ...gen, ...extra });
     fichaEstado.textContent = "";
+    const matriz = ortologosPorEspecie(extra.homologene);
+    const ids = matriz.map((o) => o.entrez).filter(Boolean);
+    const detalles = new Map();
+    if (ids.length > 0) {
+      const respOrto = await fetch("https://mygene.info/v3/gene", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ ids: ids.join(","), fields: "symbol,name,taxid,genomic_pos" })
+      });
+      if (respOrto.ok) {
+        const lista = await respOrto.json();
+        (Array.isArray(lista) ? lista : []).forEach((g) => detalles.set(String(g._id), g));
+      }
+    }
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    pintarOrtologos(matriz, detalles);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

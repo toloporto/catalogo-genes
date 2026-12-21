@@ -58,6 +58,9 @@ export const traducciones = {
     fichaHebraNegativa: "Negativa (−)",
     fichaResumen: "Resumen completo",
     fichaSinResumen: "Sin resumen disponible.",
+    ortologosTitulo: "Ortólogos en las 6 especies",
+    ortologosSinDatos: "Sin ortólogo conocido",
+    colEspecie: "Especie",
 
     // Estados
     buscando: "Buscando…",
@@ -233,6 +236,9 @@ export const traducciones = {
     fichaHebraNegativa: "Reverse (−)",
     fichaResumen: "Full summary",
     fichaSinResumen: "No summary available.",
+    ortologosTitulo: "Orthologs in the 6 species",
+    ortologosSinDatos: "No known ortholog",
+    colEspecie: "Species",
 
     // States
     buscando: "Searching…",
@@ -397,6 +403,9 @@ export const traducciones = {
     fichaHebraNegativa: "Negativa (−)",
     fichaResumen: "Resumo completo",
     fichaSinResumen: "Sen resumo dispoñible.",
+    ortologosTitulo: "Ortólogos nas 6 especies",
+    ortologosSinDatos: "Sen ortólogo coñecido",
+    colEspecie: "Especie",
     buscando: "Buscando…",
     mostrando: "Mostrando {desde}–{hasta} de {total} resultado(s).",
     mostrandoFiltrados: "Mostrando {filtrados} de {total} resultados (filtros aplicados).",

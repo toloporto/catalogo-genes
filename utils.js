@@ -145,3 +145,28 @@ export function resumirFuncionesGO(genes, limite = 10) {
     ])
   );
 }
+
+// ---------- Matriz de ortólogos ----------
+
+// Las 6 especies del catálogo con su Tax ID de NCBI.
+export const ESPECIES_ORTOLOGOS = [
+  { clave: "humano", taxid: 9606 },
+  { clave: "raton", taxid: 10090 },
+  { clave: "rata", taxid: 10116 },
+  { clave: "zebrafish", taxid: 7955 },
+  { clave: "mosca", taxid: 7227 },
+  { clave: "levadura", taxid: 4932 }
+];
+
+// Del campo homologene de MyGene.info (pares [taxid, entrez]) extrae
+// el Entrez del ortólogo en cada una de las 6 especies, o null si no
+// consta ortólogo en esa especie.
+export function ortologosPorEspecie(homologene) {
+  const pares = homologene?.genes || [];
+  const porTaxid = new Map(pares.map(([taxid, entrez]) => [Number(taxid), entrez]));
+  return ESPECIES_ORTOLOGOS.map(({ clave, taxid }) => ({
+    clave,
+    taxid,
+    entrez: porTaxid.has(taxid) ? String(porTaxid.get(taxid)) : null
+  }));
+}

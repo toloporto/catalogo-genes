@@ -11,8 +11,18 @@ const GEN = {
 test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await page.route("**/mygene.info/v3/query**", (route) =>
     route.fulfill({ json: { hits: [GEN], total: 1 } }));
-  await page.route("**/mygene.info/v3/gene/**", (route) =>
-    route.fulfill({ json: { ...GEN, type_of_gene: "protein-coding", MIM: "113705", HGNC: "1100" } }));
+  await page.route("**/mygene.info/v3/gene/**", (route) => {
+    if (route.request().method() === "POST") {
+      return route.fulfill({ json: [
+        { _id: "672", symbol: "BRCA1", name: "BRCA1 DNA repair associated", taxid: 9606,
+          genomic_pos: { chr: "17", start: 43044292, end: 43170245, strand: -1 } },
+        { _id: "12189", symbol: "Brca1", name: "breast cancer 1, early onset", taxid: 10090,
+          genomic_pos: { chr: "11", start: 101379577, end: 101442781, strand: -1 } }
+      ] });
+    }
+    return route.fulfill({ json: { ...GEN, type_of_gene: "protein-coding", MIM: "113705", HGNC: "1100",
+      homologene: { id: 5276, genes: [[9606, 672], [10090, 12189]] } } });
+  });
 
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
@@ -23,6 +33,10 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("113705");
   await expect(ficha).toContainText("Negativa");
   await expect(ficha).toContainText("Resumen de prueba.");
+  await expect(ficha).toContainText("Ortólogos en las 6 especies");
+  await expect(ficha).toContainText("Brca1");
+  await expect(ficha).toContainText("Ratón (Mus musculus)");
+  await expect(ficha).toContainText("Sin ortólogo conocido");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

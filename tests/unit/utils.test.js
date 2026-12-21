@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO } from "../../utils.js";
+import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -147,5 +147,19 @@ describe("resumirFuncionesGO", () => {
     ]);
     expect(resumen.CC[0].genes).toEqual(["BRCA1"]);
     expect(resumen.MF).toEqual([]);
+  });
+});
+
+describe("ortologosPorEspecie", () => {
+  it("mapea homologene a las 6 especies y marca las ausentes", () => {
+    const matriz = ortologosPorEspecie({ genes: [[9606, 672], [10090, 12189], [10116, 497672], [9615, 403437]] });
+    expect(matriz).toHaveLength(6);
+    expect(matriz[0]).toEqual({ clave: "humano", taxid: 9606, entrez: "672" });
+    expect(matriz[1].entrez).toBe("12189");
+    expect(matriz[3].entrez).toBeNull();
+  });
+
+  it("sin homologene devuelve las 6 especies sin ortólogo", () => {
+    expect(ortologosPorEspecie(null).every((o) => o.entrez === null)).toBe(true);
   });
 });

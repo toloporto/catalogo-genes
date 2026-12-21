@@ -538,6 +538,9 @@ async function mostrarEstructura3D(pdbUrl, contenedor, boton) {
     visor.zoomTo();
     visor.render();
     boton.remove();
+    const leyenda = document.createElement("p");
+    leyenda.textContent = t("alphaFoldLeyenda", idiomaActual);
+    contenedor.after(leyenda);
   } catch {
     boton.disabled = false;
     boton.textContent = t("alphaFold3d", idiomaActual);

@@ -765,3 +765,8 @@ footer {
   text-align: left;
   vertical-align: top;
 }
+
+.ficha-clinvar-lista { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1rem; margin: 0.5rem 0; }
+.ficha-clinvar-lista dt { font-weight: 600; }
+.ficha-clinvar-lista dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.ficha-clinvar-aviso { font-size: 0.85rem; opacity: 0.8; }

@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -22,6 +22,7 @@ const fichaDatos = document.getElementById("ficha-datos");
 const fichaResumen = document.getElementById("ficha-resumen");
 const fichaEnlaces = document.getElementById("ficha-enlaces");
 const fichaOrtologos = document.getElementById("ficha-ortologos");
+const fichaClinvar = document.getElementById("ficha-clinvar");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -308,12 +309,68 @@ function pintarOrtologos(matriz, detalles) {
   fichaOrtologos.appendChild(tabla);
 }
 
+
+// Recuentos ClinVar vía NCBI E-utilities (solo humano). Las consultas
+// van en serie con una pausa: el límite sin clave es 3 por segundo.
+async function cargarClinVar(gen, secuencia) {
+  fichaClinvar.innerHTML = "";
+  const taxid = Number(gen.taxid);
+  if (taxid && taxid !== 9606) {
+    fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
+    return;
+  }
+  if (!gen.symbol) return;
+  fichaClinvar.textContent = t("clinvarCargando", idiomaActual);
+  const conteos = {};
+  try {
+    for (const { clave, filtro } of FILTROS_CLINVAR) {
+      const url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?" +
+        new URLSearchParams({ db: "clinvar", term: terminoClinVar(gen.symbol, filtro), retmode: "json", retmax: "0" });
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(String(resp.status));
+      const datos = await resp.json();
+      conteos[clave] = Number(datos?.esearchresult?.count ?? 0);
+      await new Promise((r) => setTimeout(r, 350));
+    }
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) fichaClinvar.innerHTML = "";
+    return;
+  }
+  if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+  fichaClinvar.innerHTML = "";
+  const lista = document.createElement("dl");
+  lista.className = "ficha-clinvar-lista";
+  const filas = [
+    ["clinvarTotal", conteos.total],
+    ["clinvarPatogenicas", conteos.patogenicas],
+    ["clinvarVus", conteos.vus],
+    ["clinvarBenignas", conteos.benignas]
+  ];
+  for (const [clave, valor] of filas) {
+    const dt = document.createElement("dt");
+    dt.textContent = t(clave, idiomaActual);
+    const dd = document.createElement("dd");
+    dd.textContent = Number(valor || 0).toLocaleString(idiomaActual === "en" ? "en" : idiomaActual === "gl" ? "gl-ES" : "es-ES");
+    lista.append(dt, dd);
+  }
+  const enlace = document.createElement("a");
+  enlace.href = urlBusquedaClinVar(gen.symbol);
+  enlace.target = "_blank";
+  enlace.rel = "noopener noreferrer";
+  enlace.textContent = t("clinvarVer", idiomaActual);
+  const aviso = document.createElement("p");
+  aviso.className = "ficha-clinvar-aviso";
+  aviso.textContent = t("clinvarAviso", idiomaActual);
+  fichaClinvar.append(lista, enlace, aviso);
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
   const secuencia = ++fichaSecuencia;
   pintarFicha(gen);
   fichaOrtologos.innerHTML = "";
+  fichaClinvar.innerHTML = "";
   fichaEstado.textContent = "";
   if (typeof fichaGen.showModal === "function" && !fichaGen.open) {
     fichaGen.showModal();
@@ -347,6 +404,7 @@ async function abrirFicha(gen) {
     }
     if (secuencia !== fichaSecuencia || !fichaGen.open) return;
     pintarOrtologos(matriz, detalles);
+    cargarClinVar({ ...gen, ...extra }, secuencia);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

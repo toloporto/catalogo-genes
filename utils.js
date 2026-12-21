@@ -177,3 +177,19 @@ export function ortologosPorEspecie(homologene) {
     entrez: porTaxid.has(taxid) ? String(porTaxid.get(taxid)) : null
   }));
 }
+
+// --- Variantes ClinVar (NCBI E-utilities, solo genes humanos) ---
+export const FILTROS_CLINVAR = [
+  { clave: "total", filtro: "" },
+  { clave: "patogenicas", filtro: " AND clinsig_pathogenic[filter]" },
+  { clave: "vus", filtro: " AND clinsig_vus[filter]" },
+  { clave: "benignas", filtro: " AND (clinsig_benign[filter] OR clinsig_likely_benign[filter])" }
+];
+
+export function terminoClinVar(simbolo, filtro = "") {
+  return `${simbolo}[gene]${filtro}`;
+}
+
+export function urlBusquedaClinVar(simbolo) {
+  return `https://www.ncbi.nlm.nih.gov/clinvar/?term=${encodeURIComponent(simbolo + "[gene]")}`;
+}

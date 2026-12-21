@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -172,5 +172,16 @@ describe("posicionPrincipal", () => {
     ];
     expect(posicionPrincipal(pos).chr).toBe("11");
     expect(formatearPosicion(pos)).toBe("chr11:101379577-101442781");
+  });
+});
+
+describe("ClinVar", () => {
+  it("construye términos y URL de búsqueda", () => {
+    expect(terminoClinVar("BRCA1")).toBe("BRCA1[gene]");
+    expect(terminoClinVar("BRCA1", FILTROS_CLINVAR[1].filtro)).toContain("clinsig_pathogenic");
+    expect(urlBusquedaClinVar("BRCA1")).toContain("clinvar");
+  });
+  it("define cuatro recuentos", () => {
+    expect(FILTROS_CLINVAR.map((f) => f.clave)).toEqual(["total", "patogenicas", "vus", "benignas"]);
   });
 });

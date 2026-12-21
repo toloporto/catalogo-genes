@@ -24,6 +24,14 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
       homologene: { id: 5276, genes: [[9606, 672], [10090, 12189]] } } });
   });
 
+  await page.route("**/eutils.ncbi.nlm.nih.gov/**", (route) => {
+    const term = new URL(route.request().url()).searchParams.get("term") || "";
+    const count = term.includes("clinsig_pathogenic") ? "4400"
+      : term.includes("clinsig_vus") ? "2656"
+      : term.includes("clinsig_benign") ? "3865" : "16170";
+    return route.fulfill({ json: { esearchresult: { count } } });
+  });
+
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
 
@@ -37,6 +45,9 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("Brca1");
   await expect(ficha).toContainText("Ratón (Mus musculus)");
   await expect(ficha).toContainText("Sin ortólogo conocido");
+  await expect(ficha).toContainText("Variantes en ClinVar");
+  await expect(ficha).toContainText("16.170");
+  await expect(ficha).toContainText("4400");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

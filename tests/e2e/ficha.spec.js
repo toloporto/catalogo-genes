@@ -32,6 +32,11 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
     return route.fulfill({ json: { esearchresult: { count } } });
   });
 
+  await page.route("**/api.platform.opentargets.org/**", (route) =>
+    route.fulfill({ json: { data: { target: { associatedDiseases: { count: 1324, rows: [
+      { score: 0.8436, disease: { id: "MONDO_0007254", name: "breast cancer" } }
+    ] } } } } }));
+
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
 
@@ -48,6 +53,9 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("Variantes en ClinVar");
   await expect(ficha).toContainText("16.170");
   await expect(ficha).toContainText("4400");
+  await expect(ficha).toContainText("Enfermedades asociadas (Open Targets)");
+  await expect(ficha).toContainText("breast cancer");
+  await expect(ficha).toContainText("0.84");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

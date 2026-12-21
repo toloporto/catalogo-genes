@@ -37,13 +37,14 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Exportación del análisis GO a CSV (categoría, término, nº de genes y símbolos).
 - Enriquecimiento GO con g:Profiler: p-valores ajustados por FDR (Benjamini-Hochberg) para las 6 especies.
 - Informe automático con IA a partir del enriquecimiento GO, con respaldo local si el backend no responde.
+- Enfermedades asociadas en la ficha de genes humanos vía Open Targets, con puntuación de asociación.
 - Modo oscuro automático según `prefers-color-scheme`.
 - PWA instalable con funcionamiento offline.
 - Gráficos interactivos con Plotly: distribución por cromosoma, posición genómica, tipos de gen, genes más largos y distribución por hebra.
 - Datos locales de respaldo si la API falla.
 - Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
   tabla accesible y alternativa textual de los gráficos.
-- Tests unitarios (Vitest, 60) y E2E (Playwright, 46; 19 de accesibilidad).
+- Tests unitarios (Vitest, 61) y E2E (Playwright, 46; 19 de accesibilidad).
 - Integración continua con GitHub Actions.
 
 ## Tecnologías
@@ -158,7 +159,7 @@ npm test          # unitarios (Vitest)
 npm run test:e2e  # end-to-end (Playwright)
 ```
 
-La suite actual suma 60 tests unitarios y 46 E2E, de los cuales 19 son de
+La suite actual suma 61 tests unitarios y 46 E2E, de los cuales 19 son de
 accesibilidad.
 
 La primera vez, instala el navegador de Playwright:

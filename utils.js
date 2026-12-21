@@ -320,3 +320,17 @@ export function extraerTextoInforme(texto) {
     try { return JSON.parse(`"${m[1]}"`).trim(); } catch { return m[1].trim(); }
   }
 }
+
+// --- Asociaciones con enfermedades (Open Targets, solo humano) ---
+export function resumirAsociaciones(datos, limite = 8) {
+  const filas = datos?.data?.target?.associatedDiseases?.rows || [];
+  return filas.slice(0, limite).map((fila) => ({
+    id: fila.disease?.id || "",
+    enfermedad: fila.disease?.name || "",
+    puntuacion: typeof fila.score === "number" ? fila.score : 0
+  })).filter((fila) => fila.enfermedad);
+}
+
+export function urlOpenTargets(ensemblId) {
+  return `https://platform.opentargets.org/target/${encodeURIComponent(ensemblId)}/associations`;
+}

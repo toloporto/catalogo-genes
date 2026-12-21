@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -251,5 +251,15 @@ describe("extraerTextoInforme", () => {
     expect(extraerTextoInforme('{"respuesta":"Hola genes","accion":null}')).toBe("Hola genes");
     expect(extraerTextoInforme('{ "respuesta": "Texto parcial')).toBe("Texto parcial");
     expect(extraerTextoInforme("Texto plano")).toBe("Texto plano");
+  });
+});
+
+describe("Open Targets", () => {
+  it("resume asociaciones y construye URL", () => {
+    const datos = { data: { target: { associatedDiseases: { rows: [
+      { score: 0.84, disease: { id: "MONDO_0007254", name: "breast cancer" } }
+    ] } } } };
+    expect(resumirAsociaciones(datos)).toEqual([{ id: "MONDO_0007254", enfermedad: "breast cancer", puntuacion: 0.84 }]);
+    expect(urlOpenTargets("ENSG00000012048")).toContain("ENSG00000012048");
   });
 });

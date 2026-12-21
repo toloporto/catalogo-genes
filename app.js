@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -30,6 +30,7 @@ const fichaResumen = document.getElementById("ficha-resumen");
 const fichaEnlaces = document.getElementById("ficha-enlaces");
 const fichaOrtologos = document.getElementById("ficha-ortologos");
 const fichaClinvar = document.getElementById("ficha-clinvar");
+const fichaOpenTargets = document.getElementById("ficha-opentargets");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -321,6 +322,7 @@ function pintarOrtologos(matriz, detalles) {
 // van en serie con una pausa: el límite sin clave es 3 por segundo.
 async function cargarClinVar(gen, secuencia) {
   fichaClinvar.innerHTML = "";
+  fichaOpenTargets.innerHTML = "";
   const taxid = Number(gen.taxid);
   if (taxid && taxid !== 9606) {
     fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
@@ -371,6 +373,74 @@ async function cargarClinVar(gen, secuencia) {
   fichaClinvar.append(lista, enlace, aviso);
 }
 
+
+// Asociaciones con enfermedades vía Open Targets GraphQL (solo humano).
+async function cargarOpenTargets(gen, secuencia) {
+  fichaOpenTargets.innerHTML = "";
+  const taxid = Number(gen.taxid);
+  if (taxid && taxid !== 9606) {
+    fichaOpenTargets.textContent = t("openTargetsSoloHumano", idiomaActual);
+    return;
+  }
+  const ensemblId = gen.ensembl?.gene || (typeof gen.ensembl === "string" ? gen.ensembl : null);
+  if (!ensemblId) return;
+  fichaOpenTargets.textContent = t("openTargetsCargando", idiomaActual);
+  try {
+    const respuesta = await fetch("https://api.platform.opentargets.org/api/v4/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query: "query($id:String!){target(ensemblId:$id){associatedDiseases(page:{index:0,size:8}){count rows{score disease{id name}}}}}",
+        variables: { id: ensemblId }
+      })
+    });
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const datos = await respuesta.json();
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    const filas = resumirAsociaciones(datos, 8);
+    fichaOpenTargets.innerHTML = "";
+    if (filas.length === 0) {
+      fichaOpenTargets.textContent = t("openTargetsSinDatos", idiomaActual);
+      return;
+    }
+    const tabla = document.createElement("table");
+    const thead = document.createElement("thead");
+    const cab = document.createElement("tr");
+    for (const clave of ["colEnfermedad", "colPuntuacion"]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = t(clave, idiomaActual);
+      cab.appendChild(th);
+    }
+    thead.appendChild(cab);
+    tabla.appendChild(thead);
+    const cuerpo = document.createElement("tbody");
+    for (const fila of filas) {
+      const tr = document.createElement("tr");
+      const tdEnfermedad = document.createElement("td");
+      const enlace = document.createElement("a");
+      enlace.href = `https://platform.opentargets.org/disease/${encodeURIComponent(fila.id)}`;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.textContent = fila.enfermedad;
+      tdEnfermedad.appendChild(enlace);
+      const tdPuntuacion = document.createElement("td");
+      tdPuntuacion.textContent = fila.puntuacion.toFixed(2);
+      tr.append(tdEnfermedad, tdPuntuacion);
+      cuerpo.appendChild(tr);
+    }
+    tabla.appendChild(cuerpo);
+    const enlaceVer = document.createElement("a");
+    enlaceVer.href = urlOpenTargets(ensemblId);
+    enlaceVer.target = "_blank";
+    enlaceVer.rel = "noopener noreferrer";
+    enlaceVer.textContent = t("openTargetsVer", idiomaActual);
+    fichaOpenTargets.append(tabla, enlaceVer);
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) fichaOpenTargets.innerHTML = "";
+  }
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
@@ -412,6 +482,7 @@ async function abrirFicha(gen) {
     if (secuencia !== fichaSecuencia || !fichaGen.open) return;
     pintarOrtologos(matriz, detalles);
     cargarClinVar({ ...gen, ...extra }, secuencia);
+    cargarOpenTargets({ ...gen, ...extra }, secuencia);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

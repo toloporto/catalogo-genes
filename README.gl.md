@@ -73,6 +73,8 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
   desa xanela cromosómica.
 - **Comparar dous xenes**: usa o comparador para ver tipo, lonxitude, alias e
   funcións GO compartidas lado a lado.
+- **Interpretar unha variante**: pega un rsID como `rs55770810` ou un HGVS de
+  transcrito e cruza AlphaMissense, SIFT, PolyPhen e ClinVar nunha táboa.
 - **Traballar sen conexión**: instala a PWA; con datos de respaldo locais
   segue funcionando offline.
 
@@ -107,6 +109,7 @@ accesibilidade. A primeira vez, instala o navegador de Playwright con
 - **AlphaFold**: estrutura predita, pLDDT medio e confianza por residuo, con descarga PDB.
 - **Reactome**: rutas biolóxicas curadas do xene, enlazadas ao PathwayBrowser.
 - **UniProt e Ensembl**: descarga FASTA da proteína e da secuencia xenómica.
+- **Ensembl VEP**: interpretador de variantes con AlphaMissense, SIFT, PolyPhen e ClinVar.
 - **Cloudflare Workers AI**: asistente e informe automático, con respaldo local.
 
 ```text

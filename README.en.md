@@ -74,6 +74,8 @@ Direct example: [search BRCA1 in human](https://toloporto.github.io/catalogo-gen
   that chromosomal window.
 - **Compare two genes**: use the comparator to see type, length, aliases and
   shared GO functions side by side.
+- **Interpret a variant**: paste an rsID such as `rs55770810` or a transcript
+  HGVS and cross AlphaMissense, SIFT, PolyPhen and ClinVar in one table.
 - **Work offline**: install the PWA; with local fallback data it keeps
   working offline.
 
@@ -108,6 +110,7 @@ accessibility. The first time, install the Playwright browser with
 - **AlphaFold**: predicted structure, mean pLDDT and per-residue confidence, with PDB download.
 - **Reactome**: curated biological pathways for the gene, linked to the PathwayBrowser.
 - **UniProt and Ensembl**: FASTA download of the protein and the genomic sequence.
+- **Ensembl VEP**: variant interpreter with AlphaMissense, SIFT, PolyPhen and ClinVar.
 - **Cloudflare Workers AI**: assistant and automatic report, with local fallback.
 
 ```text

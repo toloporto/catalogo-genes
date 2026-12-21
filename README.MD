@@ -152,6 +152,8 @@ catalogo-genes/
   de esa ventana cromosómica.
 - **Comparar dos genes**: usa el comparador para ver tipo, longitud, alias y
   funciones GO compartidas lado a lado.
+- **Interpretar una variante**: pega un rsID como `rs55770810` o un HGVS de
+  transcrito y cruza AlphaMissense, SIFT, PolyPhen y ClinVar en una tabla.
 - **Trabajar sin conexión**: instala la PWA; con datos de respaldo locales
   sigue funcionando offline.
 
@@ -215,6 +217,7 @@ Lighthouse CI; ese análisis se lanza manualmente con `npm run lighthouse:ci`.
 - **AlphaFold**: estructura predicha, pLDDT medio y confianza por residuo, con descarga PDB.
 - **Reactome**: rutas biológicas curadas del gen, enlazadas al PathwayBrowser.
 - **UniProt y Ensembl**: descarga FASTA de la proteína y de la secuencia genómica.
+- **Ensembl VEP**: interpretador de variantes con AlphaMissense, SIFT, PolyPhen y ClinVar.
 - **Cloudflare Workers AI**: asistente e informe automático, con respaldo local.
 
 ```text

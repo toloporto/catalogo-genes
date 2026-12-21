@@ -412,3 +412,11 @@ export function resumirVariante(datos) {
     clinvar
   };
 }
+
+// --- Interacciones STRING ---
+export function resumirInteracciones(datos, limite = 10) {
+  return (Array.isArray(datos) ? datos : [])
+    .filter((i) => i && i.preferredName_B)
+    .slice(0, limite)
+    .map((i) => ({ socio: i.preferredName_B, puntuacion: i.score }));
+}

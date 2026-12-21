@@ -68,7 +68,9 @@ bottom you will find:
    indicates disordered regions, not necessarily a prediction error.
 6. **Biological pathways (Reactome)**: the first ten curated pathways the gene
    takes part in, linked to the Reactome PathwayBrowser.
-7. **FASTA sequence**: download the **protein** sequence (UniProt) or the full
+7. **Interactions (STRING)**: the ten proteins it interacts with most, with a
+   confidence score from 0 to 1 and a link to the full network.
+8. **FASTA sequence**: download the **protein** sequence (UniProt) or the full
    **genomic sequence** of the gene (Ensembl), ready for other tools.
 
 At the bottom of the card there are direct links to NCBI, Ensembl and OMIM.

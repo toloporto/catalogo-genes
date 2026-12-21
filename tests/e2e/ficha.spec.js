@@ -45,6 +45,9 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await page.route("**/reactome.org/ContentService/**", (route) =>
     route.fulfill({ json: [{ stId: "R-HSA-1221632", displayName: "Meiotic synapsis" }] }));
 
+  await page.route("**/string-db.org/api/**", (route) =>
+    route.fulfill({ json: [{ preferredName_A: "BRCA1", preferredName_B: "MLH1", score: 0.999 }] }));
+
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
 
@@ -70,6 +73,8 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("Rutas biológicas (Reactome)");
   await expect(ficha).toContainText("Meiotic synapsis (R-HSA-1221632)");
   await expect(ficha).toContainText("Descargar proteína (UniProt)");
+  await expect(ficha).toContainText("Interacciones (STRING)");
+  await expect(ficha).toContainText("MLH1");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

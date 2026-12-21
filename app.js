@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -34,6 +34,7 @@ const fichaOpenTargets = document.getElementById("ficha-opentargets");
 const fichaAlphaFold = document.getElementById("ficha-alphafold");
 const fichaReactome = document.getElementById("ficha-reactome");
 const fichaFasta = document.getElementById("ficha-fasta");
+const fichaString = document.getElementById("ficha-string");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -329,6 +330,7 @@ async function cargarClinVar(gen, secuencia) {
   fichaAlphaFold.innerHTML = "";
   fichaReactome.innerHTML = "";
   fichaFasta.innerHTML = "";
+  fichaString.innerHTML = "";
   const taxid = Number(gen.taxid);
   if (taxid && taxid !== 9606) {
     fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
@@ -626,6 +628,57 @@ function pintarFasta(gen) {
   });
 }
 
+
+// Interacciones proteína-proteína de STRING.
+async function cargarString(gen, secuencia) {
+  fichaString.innerHTML = "";
+  if (!gen.symbol || !gen.taxid) {
+    fichaString.textContent = t("stringSinDatos", idiomaActual);
+    return;
+  }
+  fichaString.textContent = t("stringCargando", idiomaActual);
+  try {
+    const respuesta = await fetch(`https://string-db.org/api/json/interaction_partners?identifiers=${encodeURIComponent(gen.symbol)}&species=${encodeURIComponent(gen.taxid)}&limit=10`);
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const datos = await respuesta.json();
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    const interacciones = resumirInteracciones(datos, 10);
+    fichaString.innerHTML = "";
+    if (interacciones.length === 0) {
+      fichaString.textContent = t("stringSinDatos", idiomaActual);
+      return;
+    }
+    const tabla = document.createElement("table");
+    const cabecera = document.createElement("tr");
+    for (const clave of ["stringSocio", "stringPuntuacion"]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = t(clave, idiomaActual);
+      cabecera.appendChild(th);
+    }
+    tabla.appendChild(cabecera);
+    for (const interaccion of interacciones) {
+      const fila = document.createElement("tr");
+      const tdSocio = document.createElement("td");
+      tdSocio.textContent = interaccion.socio;
+      const tdPuntuacion = document.createElement("td");
+      tdPuntuacion.textContent = typeof interaccion.puntuacion === "number" ? interaccion.puntuacion.toFixed(3) : "—";
+      fila.append(tdSocio, tdPuntuacion);
+      tabla.appendChild(fila);
+    }
+    const enlace = document.createElement("a");
+    enlace.href = `https://string-db.org/cgi/network?identifiers=${encodeURIComponent(gen.symbol)}&species=${encodeURIComponent(gen.taxid)}`;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.textContent = t("stringVer", idiomaActual);
+    fichaString.append(tabla, enlace);
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) {
+      fichaString.textContent = t("stringSinDatos", idiomaActual);
+    }
+  }
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
@@ -671,6 +724,7 @@ async function abrirFicha(gen) {
     cargarAlphaFold({ ...gen, ...extra }, secuencia);
     cargarReactome({ ...gen, ...extra }, secuencia);
     pintarFasta({ ...gen, ...extra });
+    cargarString({ ...gen, ...extra }, secuencia);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

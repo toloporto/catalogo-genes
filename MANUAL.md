@@ -70,7 +70,9 @@ De arriba abajo encontrarás:
    desordenadas, no necesariamente un error de predicción.
 6. **Rutas biológicas (Reactome)**: las diez primeras rutas curadas en las que
    participa el gen, enlazadas al PathwayBrowser de Reactome.
-7. **Secuencia FASTA**: descarga la secuencia de la **proteína** (UniProt) o la
+7. **Interacciones (STRING)**: las diez proteínas con las que más interactúa,
+   con puntuación de confianza de 0 a 1 y enlace a la red completa.
+8. **Secuencia FASTA**: descarga la secuencia de la **proteína** (UniProt) o la
    **secuencia genómica** completa del gen (Ensembl), lista para usar en otras
    herramientas.
 

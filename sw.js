@@ -3,7 +3,7 @@
 // Cachea archivos estáticos y sirve offline cuando la red falla.
 // Al modificar archivos, incrementa CACHE_NAME para invalidar la caché.
 
-const CACHE_NAME = "catalogo-genes-v39";
+const CACHE_NAME = "catalogo-genes-v40";
 
 const ARCHIVOS_CACHE = [
   "./",
@@ -44,7 +44,7 @@ self.addEventListener("activate", (evento) => {
   self.clients.claim();
 });
 
-// Fetch: cache-first para estáticos y red como respaldo.
+// Fetch: red primero y caché como respaldo offline.
 self.addEventListener("fetch", (evento) => {
   const url = new URL(evento.request.url);
 
@@ -59,32 +59,29 @@ self.addEventListener("fetch", (evento) => {
     return;
   }
 
+  // Red primero: con conexión siempre se sirve la versión publicada;
+  // la caché solo entra si la red falla (uso offline).
   evento.respondWith(
-    caches.match(evento.request).then((respuestaCache) => {
-      if (respuestaCache) return respuestaCache;
-
-      return fetch(evento.request)
-        .then((respuestaRed) => {
-          // Cachear solo respuestas válidas del mismo origen
-          if (respuestaRed.ok && url.origin === self.location.origin) {
-            const copia = respuestaRed.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(evento.request, copia);
-            });
-          }
-          return respuestaRed;
-        })
-        .catch(() => {
-          // Si falla la red y es navegación, devolver index.html
-          if (evento.request.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-          // Si falla y es un JSON de datos, intentar el de respaldo
-          if (url.pathname.endsWith(".json")) {
-            return caches.match("./datos/genes-ejemplo.json");
-          }
-          return Response.error();
-        });
-    })
+    fetch(evento.request)
+      .then((respuestaRed) => {
+        if (respuestaRed.ok) {
+          const copia = respuestaRed.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(evento.request, copia);
+          });
+        }
+        return respuestaRed;
+      })
+      .catch(async () => {
+        const respuestaCache = await caches.match(evento.request);
+        if (respuestaCache) return respuestaCache;
+        if (evento.request.mode === "navigate") {
+          return caches.match("./index.html");
+        }
+        if (url.pathname.endsWith(".json")) {
+          return caches.match("./datos/genes-ejemplo.json");
+        }
+        return Response.error();
+      })
   );
 });

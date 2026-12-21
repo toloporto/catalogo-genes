@@ -710,7 +710,10 @@ async function generarInformeIA() {
   let texto = "";
   try {
     const datos = await preguntarIA(construirPromptInforme(simbolos, filas, idiomaActual), idiomaActual);
-    texto = datos.fuente === "local" ? informeLocal(simbolos, filas, idiomaActual) : (datos.respuesta || "");
+    const respuestaIA = (datos.respuesta || "").trim();
+    texto = datos.fuente === "local" || !respuestaIA || respuestaIA === "Sin respuesta."
+      ? informeLocal(simbolos, filas, idiomaActual)
+      : respuestaIA;
   } catch {
     texto = informeLocal(simbolos, filas, idiomaActual);
   }

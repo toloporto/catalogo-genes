@@ -48,6 +48,11 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await page.route("**/string-db.org/api/**", (route) =>
     route.fulfill({ json: [{ preferredName_A: "BRCA1", preferredName_B: "MLH1", score: 0.999 }] }));
 
+  await page.route("**/proteinatlas.org/**", (route) =>
+    route.fulfill({ json: { "RNA tissue specificity": "Low tissue specificity",
+      "RNA tissue distribution": "Detected in all",
+      "RNA tissue cell type enrichment": ["Skin - Mitotic cells (Skin)"] } }));
+
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
 
@@ -75,6 +80,8 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("Descargar proteína (UniProt)");
   await expect(ficha).toContainText("Interacciones (STRING)");
   await expect(ficha).toContainText("MLH1");
+  await expect(ficha).toContainText("Expresión por tejidos (Human Protein Atlas)");
+  await expect(ficha).toContainText("Low tissue specificity");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

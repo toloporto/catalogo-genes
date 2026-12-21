@@ -420,3 +420,14 @@ export function resumirInteracciones(datos, limite = 10) {
     .slice(0, limite)
     .map((i) => ({ socio: i.preferredName_B, puntuacion: i.score }));
 }
+
+// --- Expresión por tejidos (Human Protein Atlas) ---
+export function resumirExpresion(datos) {
+  if (!datos) return null;
+  return {
+    especificidad: datos["RNA tissue specificity"] || "",
+    distribucion: datos["RNA tissue distribution"] || "",
+    enriquecimiento: [].concat(datos["RNA tissue cell type enrichment"] || []).slice(0, 8),
+    cluster: datos["Tissue expression cluster"] || ""
+  };
+}

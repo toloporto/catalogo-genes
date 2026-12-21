@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -35,6 +35,7 @@ const fichaAlphaFold = document.getElementById("ficha-alphafold");
 const fichaReactome = document.getElementById("ficha-reactome");
 const fichaFasta = document.getElementById("ficha-fasta");
 const fichaString = document.getElementById("ficha-string");
+const fichaExpresion = document.getElementById("ficha-expresion");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -331,6 +332,7 @@ async function cargarClinVar(gen, secuencia) {
   fichaReactome.innerHTML = "";
   fichaFasta.innerHTML = "";
   fichaString.innerHTML = "";
+  fichaExpresion.innerHTML = "";
   const taxid = Number(gen.taxid);
   if (taxid && taxid !== 9606) {
     fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
@@ -679,6 +681,51 @@ async function cargarString(gen, secuencia) {
   }
 }
 
+
+// Expresión por tejidos de Human Protein Atlas (solo humano).
+async function cargarExpresion(gen, secuencia) {
+  fichaExpresion.innerHTML = "";
+  const ensemblId = gen.ensembl?.gene || (typeof gen.ensembl === "string" ? gen.ensembl : null);
+  if (gen.taxid !== 9606 || !ensemblId) {
+    fichaExpresion.textContent = t("expresionSoloHumano", idiomaActual);
+    return;
+  }
+  fichaExpresion.textContent = t("expresionCargando", idiomaActual);
+  try {
+    const respuesta = await fetch(`https://www.proteinatlas.org/${encodeURIComponent(ensemblId)}.json`);
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const resumen = resumirExpresion(await respuesta.json());
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    fichaExpresion.innerHTML = "";
+    if (!resumen || (!resumen.especificidad && resumen.enriquecimiento.length === 0)) {
+      fichaExpresion.textContent = t("expresionSinDatos", idiomaActual);
+      return;
+    }
+    const p = document.createElement("p");
+    p.textContent = [resumen.especificidad, resumen.distribucion, resumen.cluster].filter(Boolean).join(" · ");
+    fichaExpresion.appendChild(p);
+    if (resumen.enriquecimiento.length > 0) {
+      const ul = document.createElement("ul");
+      for (const item of resumen.enriquecimiento) {
+        const li = document.createElement("li");
+        li.textContent = item;
+        ul.appendChild(li);
+      }
+      fichaExpresion.appendChild(ul);
+    }
+    const enlace = document.createElement("a");
+    enlace.href = `https://www.proteinatlas.org/${encodeURIComponent(ensemblId)}`;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.textContent = t("expresionVer", idiomaActual);
+    fichaExpresion.appendChild(enlace);
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) {
+      fichaExpresion.textContent = t("expresionSinDatos", idiomaActual);
+    }
+  }
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
@@ -725,6 +772,7 @@ async function abrirFicha(gen) {
     cargarReactome({ ...gen, ...extra }, secuencia);
     pintarFasta({ ...gen, ...extra });
     cargarString({ ...gen, ...extra }, secuencia);
+    cargarExpresion({ ...gen, ...extra }, secuencia);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

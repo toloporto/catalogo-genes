@@ -72,7 +72,10 @@ De arriba abajo encontrarás:
    participa el gen, enlazadas al PathwayBrowser de Reactome.
 7. **Interacciones (STRING)**: las diez proteínas con las que más interactúa,
    con puntuación de confianza de 0 a 1 y enlace a la red completa.
-8. **Secuencia FASTA**: descarga la secuencia de la **proteína** (UniProt) o la
+8. **Expresión por tejidos (Human Protein Atlas)** (solo genes humanos):
+   especificidad y distribución del ARN, tipos celulares enriquecidos y
+   clúster de expresión.
+9. **Secuencia FASTA**: descarga la secuencia de la **proteína** (UniProt) o la
    **secuencia genómica** completa del gen (Ensembl), lista para usar en otras
    herramientas.
 

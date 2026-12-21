@@ -2,9 +2,16 @@ export function esCromosoma(chr) {
   return /^(?:\d+|[XYM]|MT)$/i.test(String(chr));
 }
 
+// MyGene.info a veces devuelve varias posiciones (scaffolds y el
+// cromosoma real); se prefiere la de cromosoma normal.
+export function posicionPrincipal(pos) {
+  if (!pos) return null;
+  const lista = Array.isArray(pos) ? pos : [pos];
+  return lista.find((p) => p && esCromosoma(p.chr)) || lista[0] || null;
+}
+
 export function formatearPosicion(pos) {
-  if (!pos) return "—";
-  const p = Array.isArray(pos) ? pos[0] : pos;
+  const p = posicionPrincipal(pos);
   if (!p || !p.chr) return "—";
 
   const chr = String(p.chr);
@@ -18,7 +25,7 @@ export function formatearPosicion(pos) {
 // y campos ausentes como cadena vacía.
 export function detallesGen(gen) {
   const g = gen || {};
-  const pos = Array.isArray(g.genomic_pos) ? g.genomic_pos[0] : g.genomic_pos;
+  const pos = posicionPrincipal(g.genomic_pos);
   return {
     simbolo: g.symbol || "—",
     nombre: g.name || "",
@@ -43,7 +50,7 @@ export function valorOrdenable(gen, campo) {
     case "entrezgene": return Number(gen.entrezgene) || 0;
     case "ensembl": return gen.ensembl && gen.ensembl.gene ? gen.ensembl.gene : "";
     case "genomic_pos": {
-      const p = Array.isArray(gen.genomic_pos) ? gen.genomic_pos[0] : gen.genomic_pos;
+      const p = posicionPrincipal(gen.genomic_pos);
       return p && p.start ? p.start : 0;
     }
     case "taxid": return Number(gen.taxid) || 0;
@@ -54,7 +61,7 @@ export function valorOrdenable(gen, campo) {
 // ---------- Agregaciones para gráficos ----------
 
 export function longitudGen(gen) {
-  const pos = Array.isArray(gen?.genomic_pos) ? gen.genomic_pos[0] : gen?.genomic_pos;
+  const pos = posicionPrincipal(gen?.genomic_pos);
   if (!pos || !Number.isFinite(pos.start) || !Number.isFinite(pos.end)) return null;
   const longitud = Math.abs(pos.end - pos.start) + 1;
   return longitud > 0 ? longitud : null;
@@ -74,7 +81,7 @@ export function contarPorTipo(genes) {
 export function contarPorHebra(genes) {
   const conteo = { positiva: 0, negativa: 0 };
   (genes || []).forEach((gen) => {
-    const pos = Array.isArray(gen.genomic_pos) ? gen.genomic_pos[0] : gen.genomic_pos;
+    const pos = posicionPrincipal(gen.genomic_pos);
     if (pos?.strand === 1) conteo.positiva += 1;
     if (pos?.strand === -1) conteo.negativa += 1;
   });

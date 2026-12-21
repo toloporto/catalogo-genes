@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -161,5 +161,16 @@ describe("ortologosPorEspecie", () => {
 
   it("sin homologene devuelve las 6 especies sin ortólogo", () => {
     expect(ortologosPorEspecie(null).every((o) => o.entrez === null)).toBe(true);
+  });
+});
+
+describe("posicionPrincipal", () => {
+  it("prefiere el cromosoma real frente a scaffolds", () => {
+    const pos = [
+      { chr: "FNWR01000355.1", start: 1384325, end: 1453864, strand: -1 },
+      { chr: "11", start: 101379577, end: 101442781, strand: -1 }
+    ];
+    expect(posicionPrincipal(pos).chr).toBe("11");
+    expect(formatearPosicion(pos)).toBe("chr11:101379577-101442781");
   });
 });

@@ -78,7 +78,9 @@ bottom you will find:
    population.
 10. **Protein domains (InterPro)**: domains and families with their positions
     in the sequence, linked to InterPro.
-11. **FASTA sequence**: download the **protein** sequence (UniProt) or the full
+11. **Drugs and targets (ChEMBL)**: molecules acting on the gene, their
+    mechanism of action and maximum clinical phase.
+12. **FASTA sequence**: download the **protein** sequence (UniProt) or the full
    **genomic sequence** of the gene (Ensembl), ready for other tools.
 
 At the bottom of the card there are direct links to NCBI, Ensembl and OMIM.

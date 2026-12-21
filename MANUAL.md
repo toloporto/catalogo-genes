@@ -79,7 +79,9 @@ De arriba abajo encontrarás:
    indican cuánto tolera el gen perder una copia en población general.
 10. **Dominios de la proteína (InterPro)**: dominios y familias con sus
     posiciones en la secuencia, enlazados a InterPro.
-11. **Secuencia FASTA**: descarga la secuencia de la **proteína** (UniProt) o la
+11. **Fármacos y dianas (ChEMBL)**: moléculas que actúan sobre el gen, su
+    mecanismo de acción y fase clínica máxima.
+12. **Secuencia FASTA**: descarga la secuencia de la **proteína** (UniProt) o la
    **secuencia genómica** completa del gen (Ensembl), lista para usar en otras
    herramientas.
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad, resumirDominios, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad, resumirDominios, resumirMecanismos, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -331,5 +331,15 @@ describe("InterPro", () => {
     const dominios = resumirDominios({ results: [{ metadata: { accession: "IPR001357", name: "BRCT domain", type: "domain" },
       proteins: [{ entry_protein_locations: [{ fragments: [{ start: 1642, end: 1736 }] }] }] }] });
     expect(dominios[0].posiciones).toBe("1642–1736");
+  });
+});
+
+describe("ChEMBL", () => {
+  it("resume mecanismos sin duplicar moléculas", () => {
+    const filas = resumirMecanismos({ mechanisms: [
+      { molecule_chembl_id: "CHEMBL939", mechanism_of_action: "EGFR inhibitor", max_phase: 4 },
+      { molecule_chembl_id: "CHEMBL939", mechanism_of_action: "EGFR inhibitor", max_phase: 4 }] });
+    expect(filas).toHaveLength(1);
+    expect(filas[0].fase).toBe(4);
   });
 });

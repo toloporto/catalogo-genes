@@ -475,3 +475,20 @@ export function resumirDominios(datos, limite = 12) {
       };
     });
 }
+
+// --- Fármacos ChEMBL ---
+export function resumirMecanismos(datos, limite = 8) {
+  const vistos = new Set();
+  const salida = [];
+  for (const m of datos?.mechanisms || []) {
+    if (!m?.molecule_chembl_id || vistos.has(m.molecule_chembl_id)) continue;
+    vistos.add(m.molecule_chembl_id);
+    salida.push({
+      molecula: m.molecule_chembl_id,
+      accion: m.mechanism_of_action || "",
+      fase: m.max_phase
+    });
+    if (salida.length >= limite) break;
+  }
+  return salida;
+}

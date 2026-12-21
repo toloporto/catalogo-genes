@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad, resumirDominios } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad, resumirDominios, resumirMecanismos } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -38,6 +38,7 @@ const fichaString = document.getElementById("ficha-string");
 const fichaExpresion = document.getElementById("ficha-expresion");
 const fichaGnomad = document.getElementById("ficha-gnomad");
 const fichaInterpro = document.getElementById("ficha-interpro");
+const fichaChembl = document.getElementById("ficha-chembl");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -337,6 +338,7 @@ async function cargarClinVar(gen, secuencia) {
   fichaExpresion.innerHTML = "";
   fichaGnomad.innerHTML = "";
   fichaInterpro.innerHTML = "";
+  fichaChembl.innerHTML = "";
   const taxid = Number(gen.taxid);
   if (taxid && taxid !== 9606) {
     fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
@@ -830,6 +832,73 @@ async function cargarInterpro(gen, secuencia) {
   }
 }
 
+
+// Fármacos que actúan sobre el gen según ChEMBL.
+async function cargarChembl(gen, secuencia) {
+  fichaChembl.innerHTML = "";
+  if (Number(gen.taxid) !== 9606) {
+    fichaChembl.textContent = t("chemblSoloHumano", idiomaActual);
+    return;
+  }
+  fichaChembl.textContent = t("chemblCargando", idiomaActual);
+  try {
+    const busqueda = await fetch(`https://www.ebi.ac.uk/chembl/api/data/target/search.json?q=${encodeURIComponent(gen.symbol || "")}&limit=10`);
+    if (!busqueda.ok) throw new Error(String(busqueda.status));
+    const acceso = accesoUniProt(gen);
+    const dianas = (await busqueda.json()).targets || [];
+    const diana = dianas.find((d) => acceso && (d.target_components || []).some((c) => c.accession === acceso))
+      || dianas.find((d) => d.organism === "Homo sapiens");
+    if (!diana) throw new Error("sin diana");
+    const mecanismos = await fetch(`https://www.ebi.ac.uk/chembl/api/data/mechanism.json?target_chembl_id=${encodeURIComponent(diana.target_chembl_id)}&limit=30`);
+    if (!mecanismos.ok) throw new Error(String(mecanismos.status));
+    const filas = resumirMecanismos(await mecanismos.json(), 8);
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    fichaChembl.innerHTML = "";
+    if (filas.length === 0) {
+      fichaChembl.textContent = t("chemblSinDatos", idiomaActual);
+    } else {
+      const tabla = document.createElement("table");
+      const cabecera = document.createElement("tr");
+      for (const clave of ["chemblMolecula", "chemblAccion", "chemblFase"]) {
+        const th = document.createElement("th");
+        th.scope = "col";
+        th.textContent = t(clave, idiomaActual);
+        cabecera.appendChild(th);
+      }
+      tabla.appendChild(cabecera);
+      for (const fila of filas) {
+        const tr = document.createElement("tr");
+        const tdMolecula = document.createElement("td");
+        const enlace = document.createElement("a");
+        enlace.href = `https://www.ebi.ac.uk/chembl/compound_report_card/${encodeURIComponent(fila.molecula)}/`;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.textContent = fila.molecula;
+        tdMolecula.appendChild(enlace);
+        const tdAccion = document.createElement("td");
+        tdAccion.textContent = fila.accion || "—";
+        const tdFase = document.createElement("td");
+        tdFase.textContent = fila.fase === null || fila.fase === undefined ? "—" : String(fila.fase);
+        tr.append(tdMolecula, tdAccion, tdFase);
+        tabla.appendChild(tr);
+      }
+      fichaChembl.appendChild(tabla);
+    }
+    const parrafo = document.createElement("p");
+    const enlaceDiana = document.createElement("a");
+    enlaceDiana.href = `https://www.ebi.ac.uk/chembl/target_report_card/${encodeURIComponent(diana.target_chembl_id)}/`;
+    enlaceDiana.target = "_blank";
+    enlaceDiana.rel = "noopener noreferrer";
+    enlaceDiana.textContent = t("chemblVer", idiomaActual);
+    parrafo.appendChild(enlaceDiana);
+    fichaChembl.appendChild(parrafo);
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) {
+      fichaChembl.textContent = t("chemblSinDatos", idiomaActual);
+    }
+  }
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
@@ -879,6 +948,7 @@ async function abrirFicha(gen) {
     cargarExpresion({ ...gen, ...extra }, secuencia);
     cargarGnomad({ ...gen, ...extra }, secuencia);
     cargarInterpro({ ...gen, ...extra }, secuencia);
+    cargarChembl({ ...gen, ...extra }, secuencia);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

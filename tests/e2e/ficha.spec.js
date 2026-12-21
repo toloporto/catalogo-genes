@@ -61,6 +61,13 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
     route.fulfill({ json: { results: [{ metadata: { accession: "IPR001357", name: "BRCT domain", type: "domain" },
       proteins: [{ entry_protein_locations: [{ fragments: [{ start: 1642, end: 1736 }] }] }] }] } }));
 
+  await page.route("**/chembl/api/data/target/search.json**", (route) =>
+    route.fulfill({ json: { targets: [{ target_chembl_id: "CHEMBL5990", organism: "Homo sapiens",
+      target_components: [{ accession: "P38398" }] }] } }));
+  await page.route("**/chembl/api/data/mechanism.json**", (route) =>
+    route.fulfill({ json: { mechanisms: [{ molecule_chembl_id: "CHEMBL939",
+      mechanism_of_action: "BRCA1 inhibitor", max_phase: 4 }] } }));
+
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
 
@@ -94,6 +101,8 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("LOEUF 0.93");
   await expect(ficha).toContainText("Dominios de la proteína (InterPro)");
   await expect(ficha).toContainText("BRCT domain (IPR001357)");
+  await expect(ficha).toContainText("Fármacos y dianas (ChEMBL)");
+  await expect(ficha).toContainText("CHEMBL939");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

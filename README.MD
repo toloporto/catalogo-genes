@@ -1,5 +1,7 @@
 # Catálogo de genes
 
+**Idiomas:** Español · [English](README.en.md) · [Galego](README.gl.md)
+
 [![Tests](https://github.com/toloporto/catalogo-genes/actions/workflows/test.yml/badge.svg)](https://github.com/toloporto/catalogo-genes/actions/workflows/test.yml)
 [![Demo en línea](https://img.shields.io/badge/demo-en%20l%C3%ADnea-00796b)](https://toloporto.github.io/catalogo-genes/)
 [![Licencia CC BY 4.0](https://img.shields.io/badge/licencia-CC%20BY%204.0-blue)](LICENSE)
@@ -44,7 +46,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Datos locales de respaldo si la API falla.
 - Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
   tabla accesible y alternativa textual de los gráficos.
-- Tests unitarios (Vitest, 61) y E2E (Playwright, 46; 19 de accesibilidad).
+- Tests unitarios (Vitest, 61) y E2E (Playwright, 51; 19 de accesibilidad).
 - Integración continua con GitHub Actions.
 
 ## Tecnologías
@@ -53,6 +55,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - CSS con variables, Flexbox y `prefers-color-scheme`
 - JavaScript (módulos ES) con `fetch`
 - API REST de MyGene.info
+- NCBI E-utilities (ClinVar), g:Profiler (enriquecimiento GO) y Open Targets (enfermedades asociadas)
 - Service Worker y Web App Manifest (PWA)
 - Plotly.js (gráficos)
 - Cloudflare Workers (asistente IA opcional)
@@ -129,7 +132,9 @@ catalogo-genes/
 ├── favicon.svg
 ├── ACCESIBILIDAD.md
 ├── LICENSE
-└── README.MD
+├── README.MD
+├── README.en.md
+└── README.gl.md
 ```
 
 ## Uso local
@@ -159,7 +164,7 @@ npm test          # unitarios (Vitest)
 npm run test:e2e  # end-to-end (Playwright)
 ```
 
-La suite actual suma 61 tests unitarios y 46 E2E, de los cuales 19 son de
+La suite actual suma 61 tests unitarios y 51 E2E, de los cuales 19 son de
 accesibilidad.
 
 La primera vez, instala el navegador de Playwright:
@@ -183,7 +188,13 @@ El workflow [`.github/workflows/test.yml`](.github/workflows/test.yml) ejecuta
 los tests unitarios y E2E en cada push y pull request. El workflow no ejecuta
 Lighthouse CI; ese análisis se lanza manualmente con `npm run lighthouse:ci`.
 
-## API
+## API y fuentes de datos
+
+- **MyGene.info**: búsqueda, ficha, ortólogos (HomoloGene) y términos GO.
+- **NCBI E-utilities / ClinVar**: recuentos de variantes en genes humanos.
+- **g:Profiler**: enriquecimiento GO con p-valores ajustados por FDR.
+- **Open Targets**: enfermedades asociadas a genes humanos, con puntuación.
+- **Cloudflare Workers AI**: asistente e informe automático, con respaldo local.
 
 ```text
 https://mygene.info/v3/query?q=BRCA1&species=human&fields=symbol,name,alias,entrezgene,ensembl.gene,genomic_pos,taxid,summary&size=1000
@@ -324,7 +335,7 @@ funcionando con normalidad.
 
 ## Internacionalización
 
-La app está disponible en español e inglés:
+La app está disponible en español, inglés y gallego:
 
 - Selector de idioma en la cabecera, sin recargar la página.
 - Todos los textos de la interfaz, fijos y dinámicos, se traducen: formulario,
@@ -446,7 +457,7 @@ Antes de enviar un pull request que añada o cambie interfaz:
 2. Ejecuta los tests de accesibilidad y Lighthouse.
 3. Prueba la interfaz solo con teclado (Tab, Enter, Escape) y comprueba que el
    foco siempre es visible.
-4. Prueba español e inglés, modo claro y oscuro.
+4. Prueba español, inglés y gallego, modo claro y oscuro.
 5. Si añades un control, dale nombre accesible y añade un test en
    `tests/e2e/accesibilidad.spec.js`.
 6. No ocultes regiones vivas con `display: none` cuando estén vacías.

@@ -14,4 +14,5 @@ test("interpretador de variantes muestra AlphaMissense y ClinVar", async ({ page
   await page.click("#btn-variante");
   await expect(page.locator("#variante-resultado")).toContainText("0.824 likely_pathogenic");
   await expect(page.locator("#variante-resultado")).toContainText("ClinVar: pathogenic");
+  await expect(page.locator("#variante-resultado")).toContainText("Ver la variante en la estructura 3D");
 });

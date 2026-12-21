@@ -111,7 +111,9 @@ and PolyPhen predictions. Below it, the significance recorded in **ClinVar**.
 
 Note that one rsID can carry several alleles with different ClinVar
 classifications, and that AlphaMissense is a computational prediction: the
-interpreter is indicative and **not medical advice**.
+interpreter is indicative and **not medical advice**. The
+**"View the variant on the 3D structure"** button highlights the changed
+position in red on the gene's AlphaFold structure.
 
 ## 7. Two-gene comparator
 

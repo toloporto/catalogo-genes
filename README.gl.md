@@ -36,7 +36,7 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Enfermidades asociadas na ficha de xenes humanos vía Open Targets, con puntuación de asociación.
 - Estrutura predita AlphaFold na ficha: pLDDT medio, confianza por residuo, visor 3D coloreado por pLDDT e descarga PDB.
 - Rutas biolóxicas Reactome e descarga FASTA (proteína UniProt e xenómica Ensembl) na ficha.
-- Interpretador de variantes: rsID ou HGVS con ClinVar e AlphaMissense vía Ensembl VEP.
+- Interpretador de variantes: rsID ou HGVS con ClinVar e AlphaMissense vía Ensembl VEP, coa variante marcada sobre a estrutura 3D.
 - Comparador de dous xenes: tipo, posición, lonxitude, alias, termos GO e funcións GO compartidas.
 - Análise de funcións GO: termos de Gene Ontology compartidos polos xenes dos resultados, por categoría, exportable a CSV.
 - Enriquecemento GO con g:Profiler: p-valores axustados por FDR (Benjamini-Hochberg) para as 6 especies.

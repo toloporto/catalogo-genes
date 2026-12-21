@@ -42,7 +42,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Enfermedades asociadas en la ficha de genes humanos vía Open Targets, con puntuación de asociación.
 - Estructura predicha AlphaFold en la ficha: pLDDT medio, confianza por residuo, visor 3D coloreado por pLDDT y descarga PDB.
 - Rutas biológicas Reactome y descarga FASTA (proteína UniProt y genómica Ensembl) en la ficha.
-- Interpretador de variantes: rsID o HGVS con ClinVar y AlphaMissense vía Ensembl VEP.
+- Interpretador de variantes: rsID o HGVS con ClinVar y AlphaMissense vía Ensembl VEP, con la variante marcada sobre la estructura 3D.
 - Modo oscuro automático según `prefers-color-scheme`.
 - PWA instalable con funcionamiento offline.
 - Gráficos interactivos con Plotly: distribución por cromosoma, posición genómica, tipos de gen, genes más largos y distribución por hebra.

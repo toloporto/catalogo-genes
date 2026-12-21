@@ -116,7 +116,9 @@ registrada en **ClinVar**.
 
 Ten en cuenta que un mismo rsID puede tener varios alelos con clasificaciones
 ClinVar distintas, y que AlphaMissense es una predicción computacional: el
-interpretador es orientativo y **no es consejo médico**.
+interpretador es orientativo y **no es consejo médico**. Con el botón
+**«Ver la variante en la estructura 3D»** verás la posición del cambio
+resaltada en rojo sobre la estructura AlphaFold del gen.
 
 ## 7. Comparador de dos genes
 

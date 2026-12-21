@@ -522,7 +522,7 @@ function cargar3Dmol() {
   return promesa3Dmol;
 }
 
-async function mostrarEstructura3D(pdbUrl, contenedor, boton) {
+async function mostrarEstructura3D(pdbUrl, contenedor, boton, posicionResaltada = null) {
   boton.disabled = true;
   boton.textContent = t("alphaFold3dCargando", idiomaActual);
   try {
@@ -535,6 +535,10 @@ async function mostrarEstructura3D(pdbUrl, contenedor, boton) {
     const visor = window.$3Dmol.createViewer(contenedor, { backgroundColor: "white" });
     visor.addModel(pdb, "pdb");
     visor.setStyle({}, { cartoon: { colorscheme: { prop: "b", gradient: "roygb", min: 50, max: 100 } } });
+    if (posicionResaltada) {
+      visor.addStyle({ resi: posicionResaltada }, { sphere: { color: "red", radius: 1.2 } });
+      visor.addLabel(String(posicionResaltada), { fontSize: 14, backgroundColor: "red", fontColor: "white" }, { resi: posicionResaltada });
+    }
     visor.zoomTo();
     visor.render();
     boton.remove();
@@ -925,6 +929,30 @@ document.getElementById("btn-variante").addEventListener("click", async () => {
       const p = document.createElement("p");
       p.textContent = `${t("varianteClinvar", idiomaActual)}: ${resumen.clinvar.join(", ")}`;
       varianteResultado.appendChild(p);
+    }
+    const principal = resumen.consecuencias.find((c) => c.posicionProteina);
+    if (principal) {
+      const contenedor3d = document.createElement("div");
+      const boton3d = document.createElement("button");
+      boton3d.type = "button";
+      boton3d.textContent = t("varianteVer3d", idiomaActual);
+      boton3d.addEventListener("click", async () => {
+        boton3d.disabled = true;
+        try {
+          const respGen = await fetch(`https://mygene.info/v3/query?q=symbol:${encodeURIComponent(principal.gen)}&species=human&fields=uniprot&size=1`);
+          const datosGen = await respGen.json();
+          const acceso = accesoUniProt(datosGen.hits?.[0]);
+          if (!acceso) throw new Error("sin acceso");
+          const respAf = await fetch(`https://alphafold.ebi.ac.uk/api/prediction/${encodeURIComponent(acceso)}`);
+          const resumenAf = resumirAlphaFold(await respAf.json());
+          if (!resumenAf?.pdbUrl) throw new Error("sin pdb");
+          await mostrarEstructura3D(resumenAf.pdbUrl, contenedor3d, boton3d, principal.posicionProteina);
+        } catch {
+          boton3d.disabled = false;
+          varianteEstado.textContent = t("varianteSinEstructura", idiomaActual);
+        }
+      });
+      varianteResultado.append(boton3d, contenedor3d);
     }
   } catch {
     varianteEstado.textContent = t("varianteSinDatos", idiomaActual);

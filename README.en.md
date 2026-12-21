@@ -36,7 +36,7 @@ Direct example: [search BRCA1 in human](https://toloporto.github.io/catalogo-gen
 - Associated diseases in human gene cards via Open Targets, with association scores.
 - AlphaFold predicted structure in the card: mean pLDDT, per-residue confidence, 3D viewer coloured by pLDDT and PDB download.
 - Reactome biological pathways and FASTA download (UniProt protein and Ensembl genomic) in the card.
-- Variant interpreter: rsID or HGVS with ClinVar and AlphaMissense via Ensembl VEP.
+- Variant interpreter: rsID or HGVS with ClinVar and AlphaMissense via Ensembl VEP, with the variant marked on the 3D structure.
 - Two-gene comparator: type, position, length, aliases, GO terms and shared GO functions.
 - GO function analysis: Gene Ontology terms shared by the result genes, by category, exportable to CSV.
 - GO enrichment with g:Profiler: FDR-adjusted p-values (Benjamini-Hochberg) for all 6 species.

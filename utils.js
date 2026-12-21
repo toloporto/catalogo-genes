@@ -232,3 +232,15 @@ export function consultaRegion(texto) {
   if (!region) return null;
   return `chr${region.cromosoma}:${region.inicio}-${region.fin}`;
 }
+
+// --- Exportación CSV del análisis GO ---
+export function generarCsvGO(resumen) {
+  const escapar = (valor) => `"${String(valor ?? "").replace(/"/g, '""')}"`;
+  const lineas = ["categoria;id_go;termino;n_genes;genes"];
+  for (const categoria of ["BP", "MF", "CC"]) {
+    for (const { id, termino, genes } of resumen?.[categoria] || []) {
+      lineas.push([categoria, id, escapar(termino), genes.length, escapar(genes.join(", "))].join(";"));
+    }
+  }
+  return lineas.join("\n") + "\n";
+}

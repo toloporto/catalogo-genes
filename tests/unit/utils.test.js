@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -205,5 +205,13 @@ describe("búsqueda por región", () => {
   it("rechaza textos que no son región", () => {
     expect(parsearRegion("BRCA1")).toBeNull();
     expect(parsearRegion("chr17:500-100")).toBeNull();
+  });
+});
+
+describe("generarCsvGO", () => {
+  it("genera CSV con cabecera y filas por categoría", () => {
+    const csv = generarCsvGO({ BP: [{ id: "GO:1", termino: "reparación; ADN", genes: ["BRCA1", "TP53"] }], MF: [], CC: [] });
+    expect(csv).toContain("categoria;id_go;termino;n_genes;genes");
+    expect(csv).toContain('BP;GO:1;"reparación; ADN";2;"BRCA1, TP53"');
   });
 });

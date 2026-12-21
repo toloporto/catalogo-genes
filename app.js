@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -10,6 +10,8 @@ const selectLimite = document.getElementById("limite");
 const btnCsv = document.getElementById("btn-csv");
 const btnJson = document.getElementById("btn-json");
 const btnFunciones = document.getElementById("btn-funciones");
+const btnFuncionesCsv = document.getElementById("btn-funciones-csv");
+let ultimoResumenGO = null;
 const funcionesEstado = document.getElementById("funciones-estado");
 const funcionesResultado = document.getElementById("funciones-resultado");
 const estado = document.getElementById("estado");
@@ -635,6 +637,8 @@ async function analizarFuncionesGO() {
     if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
     const datos = await respuesta.json();
     const resumen = resumirFuncionesGO(Array.isArray(datos) ? datos : [], 10);
+    ultimoResumenGO = resumen;
+    if (btnFuncionesCsv) btnFuncionesCsv.disabled = false;
     const totalTerminos = Object.values(resumen).flat().length;
 
     if (totalTerminos === 0) {
@@ -695,6 +699,18 @@ async function analizarFuncionesGO() {
   } finally {
     btnFunciones.disabled = resultadosFiltrados.length === 0;
   }
+}
+
+if (btnFuncionesCsv) {
+  btnFuncionesCsv.addEventListener("click", () => {
+    if (!ultimoResumenGO) return;
+    const blob = new Blob(["\ufeff" + generarCsvGO(ultimoResumenGO)], { type: "text/csv;charset=utf-8" });
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = `analisis-go_${Date.now()}.csv`;
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
+  });
 }
 
 if (btnFunciones) {

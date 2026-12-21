@@ -3,7 +3,7 @@
 // Cachea archivos estáticos y sirve offline cuando la red falla.
 // Al modificar archivos, incrementa CACHE_NAME para invalidar la caché.
 
-const CACHE_NAME = "catalogo-genes-v28";
+const CACHE_NAME = "catalogo-genes-v29";
 
 const ARCHIVOS_CACHE = [
   "./",
@@ -48,11 +48,9 @@ self.addEventListener("activate", (evento) => {
 self.addEventListener("fetch", (evento) => {
   const url = new URL(evento.request.url);
 
-  // No interceptar peticiones a MyGene.info ni al backend IA
-  if (
-    url.hostname === "mygene.info" ||
-    url.pathname.startsWith("/api/")
-  ) {
+  // No interceptar peticiones a otros orígenes (APIs externas como
+  // MyGene.info, ClinVar, AlphaFold, Reactome o Ensembl VEP) ni al backend IA
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) {
     return;
   }
 

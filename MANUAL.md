@@ -28,8 +28,8 @@ consulta:
   esa ventana. Acepta cromosomas X, Y y M, y puntos de millar
   (`chrX:1.000.000-2.000.000`).
 
-Elige la **especie** entre humano, ratón, rata, zebrafish, mosca y levadura, y
-cuántos resultados ver por página. Pulsa **Buscar**.
+Elige la **especie** entre humano, ratón, rata, zebrafish, mosca, levadura, chimpancé, perro, pollo,
+rana, gusano y Arabidopsis, y cuántos resultados ver por página. Pulsa **Buscar**.
 
 ### Filtros y ordenación
 

@@ -23,7 +23,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 ## Características
 
 - Búsqueda por símbolo o nombre, o por lista de símbolos separados por comas (`BRCA1, TP53, EGFR`).
-- Especies: humano, ratón, rata, zebrafish, mosca y levadura.
+- Especies: humano, ratón, rata, zebrafish, mosca, levadura, chimpancé, perro, pollo, rana, gusano y Arabidopsis.
 - Paginación, ordenación y filtros en cliente sobre hasta 1000 resultados.
 - URL compartible con parámetros (`?gen=BRCA1&especie=human&pagina=2`).
 - Historial de búsquedas con `localStorage`.
@@ -37,7 +37,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Comparador de dos genes: tipo, posición, longitud, alias, términos GO y funciones GO compartidas.
 - Búsqueda por región cromosómica: escribe `chr17:43000000-43200000` en el buscador.
 - Exportación del análisis GO a CSV (categoría, término, nº de genes y símbolos).
-- Enriquecimiento GO con g:Profiler: p-valores ajustados por FDR (Benjamini-Hochberg) para las 6 especies.
+- Enriquecimiento GO con g:Profiler: p-valores ajustados por FDR (Benjamini-Hochberg) para las 12 especies.
 - Informe automático con IA a partir del enriquecimiento GO, con respaldo local si el backend no responde.
 - Enfermedades asociadas en la ficha de genes humanos vía Open Targets, con puntuación de asociación.
 - Estructura predicha AlphaFold en la ficha: pLDDT medio, confianza por residuo, visor 3D coloreado por pLDDT y descarga PDB.

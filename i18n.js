@@ -35,6 +35,12 @@ export const traducciones = {
     zebrafish: "Zebrafish (Danio rerio)",
     mosca: "Mosca (Drosophila melanogaster)",
     levadura: "Levadura (Saccharomyces cerevisiae)",
+    chimpance: "Chimpancé (Pan troglodytes)",
+    perro: "Perro (Canis familiaris)",
+    pollo: "Pollo (Gallus gallus)",
+    rana: "Rana (Xenopus tropicalis)",
+    gusano: "Gusano (Caenorhabditis elegans)",
+    arabidopsis: "Arabidopsis (Arabidopsis thaliana)",
 
     // Resultados
     resultados: "Resultados",
@@ -305,6 +311,12 @@ export const traducciones = {
     zebrafish: "Zebrafish (Danio rerio)",
     mosca: "Fruit fly (Drosophila melanogaster)",
     levadura: "Yeast (Saccharomyces cerevisiae)",
+    chimpance: "Chimpanzee (Pan troglodytes)",
+    perro: "Dog (Canis familiaris)",
+    pollo: "Chicken (Gallus gallus)",
+    rana: "Frog (Xenopus tropicalis)",
+    gusano: "Worm (Caenorhabditis elegans)",
+    arabidopsis: "Arabidopsis (Arabidopsis thaliana)",
 
     // Results
     resultados: "Results",
@@ -566,6 +578,12 @@ export const traducciones = {
     zebrafish: "Peixe cebra (Danio rerio)",
     mosca: "Mosca (Drosophila melanogaster)",
     levadura: "Lévedo (Saccharomyces cerevisiae)",
+    chimpance: "Chimpancé (Pan troglodytes)",
+    perro: "Can (Canis familiaris)",
+    pollo: "Polo (Gallus gallus)",
+    rana: "Ra (Xenopus tropicalis)",
+    gusano: "Verme (Caenorhabditis elegans)",
+    arabidopsis: "Arabidopsis (Arabidopsis thaliana)",
     resultados: "Resultados",
     captionTabla: "Xenes atopados",
     colSimbolo: "Símbolo",

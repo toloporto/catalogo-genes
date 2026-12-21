@@ -26,8 +26,8 @@ No campo **«Símbolo, nome ou lista»** podes escribir tres tipos de consulta:
   xanela. Acepta cromosomas X, Y e M, e puntos de millar
   (`chrX:1.000.000-2.000.000`).
 
-Escolle a **especie** entre humano, rato, rata, peixe cebra, mosca e lévedo, e
-cantos resultados ver por páxina. Preme **Buscar**.
+Escolle a **especie** entre humano, rato, rata, peixe cebra, mosca, lévedo, chimpancé, can, polo, ra,
+verme e Arabidopsis, e cantos resultados ver por páxina. Preme **Buscar**.
 
 ### Filtros e ordenación
 

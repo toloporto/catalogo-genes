@@ -252,7 +252,13 @@ export const ORGANISMOS_GPROFILER = {
   rat: "rnorvegicus",
   zebrafish: "drerio",
   fruitfly: "dmelanogaster",
-  yeast: "scerevisiae"
+  yeast: "scerevisiae",
+  "9598": "ptroglodytes",
+  "9615": "cfamiliaris",
+  "9031": "ggallus",
+  frog: "xtropicalis",
+  nematode: "celegans",
+  "thale-cress": "athaliana"
 };
 
 export function formatearPValor(p) {

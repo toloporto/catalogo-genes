@@ -25,7 +25,8 @@ In the **"Symbol, name or list"** field you can enter three kinds of query:
   window. Chromosomes X, Y and M are accepted, as are thousands separators
   (`chrX:1.000.000-2.000.000`).
 
-Choose the **species** — human, mouse, rat, zebrafish, fly or yeast — and how
+Choose the **species** — human, mouse, rat, zebrafish, fly, yeast, chimpanzee, dog, chicken, frog,
+worm or Arabidopsis — and how
 many results per page, then press **Search**.
 
 ### Filters and sorting

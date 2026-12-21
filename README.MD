@@ -57,7 +57,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - CSS con variables, Flexbox y `prefers-color-scheme`
 - JavaScript (módulos ES) con `fetch`
 - API REST de MyGene.info
-- NCBI E-utilities (ClinVar), g:Profiler (enriquecimiento GO) y Open Targets (enfermedades asociadas)
+- NCBI E-utilities (ClinVar), g:Profiler (enriquecimiento GO), Open Targets (enfermedades), AlphaFold (estructura), Reactome (rutas), UniProt y Ensembl (FASTA)
 - Service Worker y Web App Manifest (PWA)
 - Plotly.js (gráficos)
 - Cloudflare Workers (asistente IA opcional)
@@ -139,6 +139,21 @@ catalogo-genes/
 └── README.gl.md
 ```
 
+## Usos
+
+- **Explorar un gen**: busca `BRCA1`, haz clic en su símbolo y recorre la ficha:
+  ortólogos en las 6 especies, variantes ClinVar, enfermedades asociadas,
+  estructura AlphaFold con su confianza, rutas Reactome y descarga FASTA.
+- **Estudiar una lista de genes**: busca `BRCA1, TP53, EGFR`, analiza las
+  funciones GO compartidas, ejecuta el enriquecimiento GO con p-valores FDR,
+  genera el informe con IA y exporta el análisis a CSV.
+- **Explorar una región**: busca `chr17:43000000-43200000` para ver los genes
+  de esa ventana cromosómica.
+- **Comparar dos genes**: usa el comparador para ver tipo, longitud, alias y
+  funciones GO compartidas lado a lado.
+- **Trabajar sin conexión**: instala la PWA; con datos de respaldo locales
+  sigue funcionando offline.
+
 ## Uso local
 
 ```bash
@@ -196,6 +211,9 @@ Lighthouse CI; ese análisis se lanza manualmente con `npm run lighthouse:ci`.
 - **NCBI E-utilities / ClinVar**: recuentos de variantes en genes humanos.
 - **g:Profiler**: enriquecimiento GO con p-valores ajustados por FDR.
 - **Open Targets**: enfermedades asociadas a genes humanos, con puntuación.
+- **AlphaFold**: estructura predicha, pLDDT medio y confianza por residuo, con descarga PDB.
+- **Reactome**: rutas biológicas curadas del gen, enlazadas al PathwayBrowser.
+- **UniProt y Ensembl**: descarga FASTA de la proteína y de la secuencia genómica.
 - **Cloudflare Workers AI**: asistente e informe automático, con respaldo local.
 
 ```text

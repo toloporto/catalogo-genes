@@ -53,12 +53,27 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - CSS con variables, Flexbox e `prefers-color-scheme`
 - JavaScript (módulos ES) con `fetch`
 - API REST de MyGene.info
-- NCBI E-utilities (ClinVar), g:Profiler (enriquecemento GO) e Open Targets (enfermidades asociadas)
+- NCBI E-utilities (ClinVar), g:Profiler (enriquecemento GO) e Open Targets (enfermidades), AlphaFold (estrutura), Reactome (rutas), UniProt e Ensembl (FASTA)
 - Service Worker e Web App Manifest (PWA)
 - Plotly.js (gráficos)
 - Cloudflare Workers (asistente IA opcional)
 - Vitest e Playwright
 - GitHub Actions e GitHub Pages
+
+## Usos
+
+- **Explorar un xene**: busca `BRCA1`, fai clic no seu símbolo e percorre a
+  ficha: ortólogos nas 6 especies, variantes ClinVar, enfermidades asociadas,
+  estrutura AlphaFold coa súa confianza, rutas Reactome e descarga FASTA.
+- **Estudar unha lista de xenes**: busca `BRCA1, TP53, EGFR`, analiza as
+  funcións GO compartidas, executa o enriquecemento GO con p-valores FDR,
+  xera o informe coa IA e exporta a análise a CSV.
+- **Explorar unha rexión**: busca `chr17:43000000-43200000` para ver os xenes
+  desa xanela cromosómica.
+- **Comparar dous xenes**: usa o comparador para ver tipo, lonxitude, alias e
+  funcións GO compartidas lado a lado.
+- **Traballar sen conexión**: instala a PWA; con datos de respaldo locais
+  segue funcionando offline.
 
 ## Uso local
 
@@ -88,6 +103,9 @@ accesibilidade. A primeira vez, instala o navegador de Playwright con
 - **NCBI E-utilities / ClinVar**: recontos de variantes en xenes humanos.
 - **g:Profiler**: enriquecemento GO con p-valores axustados por FDR.
 - **Open Targets**: enfermidades asociadas a xenes humanos, con puntuación.
+- **AlphaFold**: estrutura predita, pLDDT medio e confianza por residuo, con descarga PDB.
+- **Reactome**: rutas biolóxicas curadas do xene, enlazadas ao PathwayBrowser.
+- **UniProt e Ensembl**: descarga FASTA da proteína e da secuencia xenómica.
 - **Cloudflare Workers AI**: asistente e informe automático, con respaldo local.
 
 ```text

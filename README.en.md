@@ -53,12 +53,28 @@ Direct example: [search BRCA1 in human](https://toloporto.github.io/catalogo-gen
 - CSS with variables, Flexbox and `prefers-color-scheme`
 - JavaScript (ES modules) with `fetch`
 - MyGene.info REST API
-- NCBI E-utilities (ClinVar), g:Profiler (GO enrichment) and Open Targets (associated diseases)
+- NCBI E-utilities (ClinVar), g:Profiler (GO enrichment), Open Targets (diseases), AlphaFold (structure), Reactome (pathways), UniProt and Ensembl (FASTA)
 - Service Worker and Web App Manifest (PWA)
 - Plotly.js (charts)
 - Cloudflare Workers (optional AI assistant)
 - Vitest and Playwright
 - GitHub Actions and GitHub Pages
+
+## Uses
+
+- **Explore a gene**: search `BRCA1`, click its symbol and walk through the
+  card: orthologs across the 6 species, ClinVar variants, associated
+  diseases, AlphaFold structure with its confidence, Reactome pathways and
+  FASTA download.
+- **Study a gene list**: search `BRCA1, TP53, EGFR`, analyse shared GO
+  functions, run GO enrichment with FDR p-values, generate the AI report and
+  export the analysis to CSV.
+- **Explore a region**: search `chr17:43000000-43200000` to see the genes in
+  that chromosomal window.
+- **Compare two genes**: use the comparator to see type, length, aliases and
+  shared GO functions side by side.
+- **Work offline**: install the PWA; with local fallback data it keeps
+  working offline.
 
 ## Local use
 
@@ -88,6 +104,9 @@ accessibility. The first time, install the Playwright browser with
 - **NCBI E-utilities / ClinVar**: variant counts for human genes.
 - **g:Profiler**: GO enrichment with FDR-adjusted p-values.
 - **Open Targets**: diseases associated with human genes, with scores.
+- **AlphaFold**: predicted structure, mean pLDDT and per-residue confidence, with PDB download.
+- **Reactome**: curated biological pathways for the gene, linked to the PathwayBrowser.
+- **UniProt and Ensembl**: FASTA download of the protein and the genomic sequence.
 - **Cloudflare Workers AI**: assistant and automatic report, with local fallback.
 
 ```text

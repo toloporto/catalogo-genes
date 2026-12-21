@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -194,5 +194,16 @@ describe("comparador de genes", () => {
   });
   it("encuentra funciones compartidas", () => {
     expect(funcionesCompartidas(a, b)).toEqual([{ id: "GO:2", termino: "ciclo" }]);
+  });
+});
+
+describe("búsqueda por región", () => {
+  it("parsea chr17:43000000-43200000", () => {
+    expect(parsearRegion("chr17:43000000-43200000")).toEqual({ cromosoma: "17", inicio: 43000000, fin: 43200000 });
+    expect(consultaRegion("chrX:1.000.000-2.000.000")).toBe("chrX:1000000-2000000");
+  });
+  it("rechaza textos que no son región", () => {
+    expect(parsearRegion("BRCA1")).toBeNull();
+    expect(parsearRegion("chr17:500-100")).toBeNull();
   });
 });

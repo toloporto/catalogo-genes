@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -852,7 +852,7 @@ async function buscar(termino, especie, pagina, reemplazar = false) {
 
     // Descargamos hasta MAX_RESULTADOS y paginamos, ordenamos y
     // filtramos en cliente para que la vista sea consistente.
-    const consulta = consultaListaGenes(termino) || termino;
+    const consulta = consultaRegion(termino) || consultaListaGenes(termino) || termino;
     const url = `${API_URL}?q=${encodeURIComponent(consulta)}&species=${encodeURIComponent(especie)}&fields=${campos}&size=${MAX_RESULTADOS}&from=0`;
 
     const respuesta = await fetch(url);
@@ -915,6 +915,15 @@ async function buscarEnDatosLocales(termino) {
     const respuesta = await fetch("datos/genes-ejemplo.json");
     if (!respuesta.ok) throw new Error("No se pudo cargar datos locales");
     const datos = await respuesta.json();
+    const region = parsearRegion(termino);
+    if (region) {
+      const enRegion = datos.hits.filter((g) => {
+        const pos = posicionPrincipal(g.genomic_pos);
+        return pos && String(pos.chr).toUpperCase() === region.cromosoma &&
+          pos.start <= region.fin && pos.end >= region.inicio;
+      });
+      return { hits: enRegion, total: enRegion.length };
+    }
     const terminos = parsearListaGenes(termino).map((t) => t.toLowerCase());
     const filtrados = datos.hits.filter((g) =>
       terminos.some((t) =>

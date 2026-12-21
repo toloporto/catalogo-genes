@@ -215,3 +215,20 @@ export function funcionesCompartidas(a, b) {
     .map(([id, termino]) => ({ id, termino }))
     .sort((x, y) => x.termino.localeCompare(y.termino));
 }
+
+// --- Búsqueda por región cromosómica: chr17:43000000-43200000 ---
+export function parsearRegion(texto) {
+  const limpio = String(texto || "").trim().replace(/[.,\s](?=\d{3}\b)/g, "");
+  const m = limpio.match(/^chr([0-9]+|x|y|m|mt):(\d+)-(\d+)$/i);
+  if (!m) return null;
+  const inicio = Number(m[2]);
+  const fin = Number(m[3]);
+  if (!inicio || !fin || fin < inicio) return null;
+  return { cromosoma: m[1].toUpperCase(), inicio, fin };
+}
+
+export function consultaRegion(texto) {
+  const region = parsearRegion(texto);
+  if (!region) return null;
+  return `chr${region.cromosoma}:${region.inicio}-${region.fin}`;
+}

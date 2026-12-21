@@ -307,3 +307,16 @@ export function informeLocal(simbolos, filas, idioma = "es") {
   };
   return textos[idioma] || textos.es;
 }
+
+export function extraerTextoInforme(texto) {
+  const limpio = String(texto || "").trim();
+  if (!limpio.startsWith("{")) return limpio;
+  try {
+    const datos = JSON.parse(limpio);
+    return String(datos.respuesta || "").trim();
+  } catch {
+    const m = limpio.match(/"respuesta"\s*:\s*"((?:[^"\\]|\\.)*?)(?:"|$)/);
+    if (!m) return limpio;
+    try { return JSON.parse(`"${m[1]}"`).trim(); } catch { return m[1].trim(); }
+  }
+}

@@ -43,7 +43,7 @@ Ejemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Datos locales de respaldo si la API falla.
 - Accesibilidad WCAG 2.1 AA: skip link, foco visible, regiones de estado,
   tabla accesible y alternativa textual de los gráficos.
-- Tests unitarios (Vitest, 59) y E2E (Playwright, 46; 19 de accesibilidad).
+- Tests unitarios (Vitest, 60) y E2E (Playwright, 46; 19 de accesibilidad).
 - Integración continua con GitHub Actions.
 
 ## Tecnologías
@@ -158,7 +158,7 @@ npm test          # unitarios (Vitest)
 npm run test:e2e  # end-to-end (Playwright)
 ```
 
-La suite actual suma 59 tests unitarios y 46 E2E, de los cuales 19 son de
+La suite actual suma 60 tests unitarios y 46 E2E, de los cuales 19 son de
 accesibilidad.
 
 La primera vez, instala el navegador de Playwright:

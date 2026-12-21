@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -243,5 +243,13 @@ describe("informe automático", () => {
   });
   it("genera informe local de respaldo", () => {
     expect(informeLocal(["BRCA1"], filas, "gl")).toContain("Informe local");
+  });
+});
+
+describe("extraerTextoInforme", () => {
+  it("extrae respuesta de JSON aunque venga truncado", () => {
+    expect(extraerTextoInforme('{"respuesta":"Hola genes","accion":null}')).toBe("Hola genes");
+    expect(extraerTextoInforme('{ "respuesta": "Texto parcial')).toBe("Texto parcial");
+    expect(extraerTextoInforme("Texto plano")).toBe("Texto plano");
   });
 });

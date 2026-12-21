@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -710,7 +710,7 @@ async function generarInformeIA() {
   let texto = "";
   try {
     const datos = await preguntarIA(construirPromptInforme(simbolos, filas, idiomaActual), idiomaActual);
-    const respuestaIA = (datos.respuesta || "").trim();
+    const respuestaIA = extraerTextoInforme(datos.respuesta || "");
     texto = datos.fuente === "local" || !respuestaIA || respuestaIA === "Sin respuesta."
       ? informeLocal(simbolos, filas, idiomaActual)
       : respuestaIA;

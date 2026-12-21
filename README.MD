@@ -151,7 +151,7 @@ npm test          # unitarios (Vitest)
 npm run test:e2e  # end-to-end (Playwright)
 ```
 
-La suite actual suma 30 tests unitarios y 37 E2E, de los cuales 15 son de
+La suite actual suma 45 tests unitarios y 46 E2E, de los cuales 19 son de
 accesibilidad.
 
 La primera vez, instala el navegador de Playwright:
@@ -371,7 +371,7 @@ lector de pantalla.
 
 ### Tests de accesibilidad
 
-El archivo `tests/e2e/accesibilidad.spec.js` contiene 15 tests. Puedes ejecutar
+El archivo `tests/e2e/accesibilidad.spec.js` contiene 19 tests. Puedes ejecutar
 la suite completa o solo la de accesibilidad:
 
 ```bash

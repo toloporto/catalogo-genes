@@ -53,6 +53,10 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
       "RNA tissue distribution": "Detected in all",
       "RNA tissue cell type enrichment": ["Skin - Mitotic cells (Skin)"] } }));
 
+  await page.route("**/gnomad.broadinstitute.org/api", (route) =>
+    route.fulfill({ json: { data: { gene: { gnomad_constraint:
+      { pLI: 0, oe_lof: 0.81, oe_lof_upper: 0.93, exp_lof: 173.7, obs_lof: 140 } } } } }));
+
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
 
@@ -82,6 +86,8 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("MLH1");
   await expect(ficha).toContainText("Expresión por tejidos (Human Protein Atlas)");
   await expect(ficha).toContainText("Low tissue specificity");
+  await expect(ficha).toContainText("Restricción poblacional (gnomAD)");
+  await expect(ficha).toContainText("LOEUF 0.93");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

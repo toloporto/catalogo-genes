@@ -75,7 +75,9 @@ De arriba abajo encontrarás:
 8. **Expresión por tejidos (Human Protein Atlas)** (solo genes humanos):
    especificidad y distribución del ARN, tipos celulares enriquecidos y
    clúster de expresión.
-9. **Secuencia FASTA**: descarga la secuencia de la **proteína** (UniProt) o la
+9. **Restricción poblacional (gnomAD)** (solo genes humanos): pLI y LOEUF, que
+   indican cuánto tolera el gen perder una copia en población general.
+10. **Secuencia FASTA**: descarga la secuencia de la **proteína** (UniProt) o la
    **secuencia genómica** completa del gen (Ensembl), lista para usar en otras
    herramientas.
 

@@ -35,7 +35,7 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Variantes ClinVar na ficha de xenes humanos: recontos total, patoxénicas, de significado incerto (VUS) e benignas vía NCBI E-utilities, con ligazón a ClinVar.
 - Enfermidades asociadas na ficha de xenes humanos vía Open Targets, con puntuación de asociación.
 - Estrutura predita AlphaFold na ficha: pLDDT medio, confianza por residuo, visor 3D coloreado por pLDDT e descarga PDB.
-- Rutas biolóxicas Reactome, descarga FASTA (proteína UniProt e xenómica Ensembl) interaccións STRING e expresión por tecidos (Human Protein Atlas) na ficha.
+- Rutas biolóxicas Reactome, descarga FASTA (proteína UniProt e xenómica Ensembl) interaccións STRING, expresión por tecidos (Human Protein Atlas) e restrición gnomAD na ficha.
 - Interpretador de variantes: rsID ou HGVS con ClinVar e AlphaMissense vía Ensembl VEP, coa variante marcada sobre a estrutura 3D.
 - Comparador de dous xenes: tipo, posición, lonxitude, alias, termos GO e funcións GO compartidas.
 - Análise de funcións GO: termos de Gene Ontology compartidos polos xenes dos resultados, por categoría, exportable a CSV.
@@ -45,7 +45,7 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - PWA instalable con funcionamento offline e datos locais de respaldo se a API falla.
 - Gráficos interactivos con Plotly: distribución por cromosoma, posición xenómica, tipos de xene, xenes máis longos e distribución por febra, con alternativa textual en táboa.
 - Accesibilidade WCAG 2.1 AA: skip link, foco visible, rexións de estado e táboas accesibles.
-- Tests unitarios (Vitest, 66) e E2E (Playwright, 52; 19 de accesibilidade).
+- Tests unitarios (Vitest, 67) e E2E (Playwright, 52; 19 de accesibilidade).
 - Integración continua con GitHub Actions.
 
 ## Tecnoloxías
@@ -98,7 +98,7 @@ npm test          # unitarios (Vitest)
 npm run test:e2e  # end-to-end (Playwright)
 ```
 
-A suite actual suma 66 tests unitarios e 52 E2E, dos cales 19 son de
+A suite actual suma 67 tests unitarios e 52 E2E, dos cales 19 son de
 accesibilidade. A primeira vez, instala o navegador de Playwright con
 `npx playwright install chromium`.
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -312,5 +312,16 @@ describe("Expresión HPA", () => {
       "RNA tissue cell type enrichment": ["Skin - Mitotic cells (Skin)"] });
     expect(resumen.especificidad).toBe("Low tissue specificity");
     expect(resumen.enriquecimiento).toHaveLength(1);
+  });
+});
+
+describe("gnomAD", () => {
+  it("resume restricción y frecuencia", () => {
+    const restriccion = resumirRestriccion({ data: { gene: { gnomad_constraint:
+      { pLI: 0, oe_lof: 0.81, oe_lof_upper: 0.93, exp_lof: 173.7, obs_lof: 140 } } } });
+    expect(restriccion.oeLofUpper).toBe(0.93);
+    const frecuencia = resumirFrecuenciaGnomad({ data: { variant:
+      { variant_id: "17-43063931-G-A", exome: { af: 0.0000082 } } } });
+    expect(frecuencia.af).toBe(0.0000082);
   });
 });

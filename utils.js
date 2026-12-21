@@ -431,3 +431,23 @@ export function resumirExpresion(datos) {
     cluster: datos["Tissue expression cluster"] || ""
   };
 }
+
+// --- gnomAD: restricción génica y frecuencia poblacional ---
+export function resumirRestriccion(datos) {
+  const restriccion = datos?.data?.gene?.gnomad_constraint;
+  if (!restriccion) return null;
+  return {
+    pLI: restriccion.pLI,
+    oeLof: restriccion.oe_lof,
+    oeLofUpper: restriccion.oe_lof_upper,
+    observadasLof: restriccion.obs_lof,
+    esperadasLof: restriccion.exp_lof
+  };
+}
+
+export function resumirFrecuenciaGnomad(datos) {
+  const variante = datos?.data?.variant;
+  if (!variante) return null;
+  const af = variante.exome?.af ?? variante.genome?.af ?? null;
+  return { id: variante.variant_id, af };
+}

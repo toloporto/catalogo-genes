@@ -72,7 +72,10 @@ bottom you will find:
    confidence score from 0 to 1 and a link to the full network.
 8. **Tissue expression (Human Protein Atlas)** (human genes only): RNA
    specificity and distribution, enriched cell types and expression cluster.
-9. **FASTA sequence**: download the **protein** sequence (UniProt) or the full
+9. **Population constraint (gnomAD)** (human genes only): pLI and LOEUF,
+   showing how well the gene tolerates losing one copy in the general
+   population.
+10. **FASTA sequence**: download the **protein** sequence (UniProt) or the full
    **genomic sequence** of the gene (Ensembl), ready for other tools.
 
 At the bottom of the card there are direct links to NCBI, Ensembl and OMIM.

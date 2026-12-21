@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -36,6 +36,7 @@ const fichaReactome = document.getElementById("ficha-reactome");
 const fichaFasta = document.getElementById("ficha-fasta");
 const fichaString = document.getElementById("ficha-string");
 const fichaExpresion = document.getElementById("ficha-expresion");
+const fichaGnomad = document.getElementById("ficha-gnomad");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -333,6 +334,7 @@ async function cargarClinVar(gen, secuencia) {
   fichaFasta.innerHTML = "";
   fichaString.innerHTML = "";
   fichaExpresion.innerHTML = "";
+  fichaGnomad.innerHTML = "";
   const taxid = Number(gen.taxid);
   if (taxid && taxid !== 9606) {
     fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
@@ -726,6 +728,55 @@ async function cargarExpresion(gen, secuencia) {
   }
 }
 
+
+// Restricción poblacional gnomAD (solo humano).
+async function consultarGnomad(query) {
+  const respuesta = await fetch("https://gnomad.broadinstitute.org/api", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ query })
+  });
+  if (!respuesta.ok) throw new Error(String(respuesta.status));
+  return respuesta.json();
+}
+
+async function cargarGnomad(gen, secuencia) {
+  fichaGnomad.innerHTML = "";
+  if (gen.taxid !== 9606 || !gen.symbol) {
+    fichaGnomad.textContent = t("gnomadSoloHumano", idiomaActual);
+    return;
+  }
+  fichaGnomad.textContent = t("gnomadCargando", idiomaActual);
+  try {
+    const simbolo = gen.symbol.replace(/[^A-Za-z0-9-]/g, "");
+    const datos = await consultarGnomad(`{ gene(gene_symbol: "${simbolo}", reference_genome: GRCh38) { gnomad_constraint { pLI oe_lof oe_lof_upper exp_lof obs_lof } } }`);
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    const resumen = resumirRestriccion(datos);
+    fichaGnomad.innerHTML = "";
+    if (!resumen) {
+      fichaGnomad.textContent = t("gnomadSinDatos", idiomaActual);
+      return;
+    }
+    const p = document.createElement("p");
+    p.textContent = t("gnomadTexto", idiomaActual, {
+      pLI: typeof resumen.pLI === "number" ? resumen.pLI.toFixed(2) : "—",
+      loeuf: typeof resumen.oeLofUpper === "number" ? resumen.oeLofUpper.toFixed(2) : "—",
+      observadas: resumen.observadasLof ?? "—",
+      esperadas: typeof resumen.esperadasLof === "number" ? Math.round(resumen.esperadasLof) : "—"
+    });
+    const enlace = document.createElement("a");
+    enlace.href = `https://gnomad.broadinstitute.org/gene/${encodeURIComponent(gen.symbol)}?dataset=gnomad_r4`;
+    enlace.target = "_blank";
+    enlace.rel = "noopener noreferrer";
+    enlace.textContent = t("gnomadVer", idiomaActual);
+    fichaGnomad.append(p, enlace);
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) {
+      fichaGnomad.textContent = t("gnomadSinDatos", idiomaActual);
+    }
+  }
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
@@ -773,6 +824,7 @@ async function abrirFicha(gen) {
     pintarFasta({ ...gen, ...extra });
     cargarString({ ...gen, ...extra }, secuencia);
     cargarExpresion({ ...gen, ...extra }, secuencia);
+    cargarGnomad({ ...gen, ...extra }, secuencia);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);
@@ -1031,6 +1083,25 @@ document.getElementById("btn-variante").addEventListener("click", async () => {
       const p = document.createElement("p");
       p.textContent = `${t("varianteClinvar", idiomaActual)}: ${resumen.clinvar.join(", ")}`;
       varianteResultado.appendChild(p);
+    }
+    const entradaRs = varianteEntrada.value.trim();
+    if (/^rs\d+$/i.test(entradaRs)) {
+      consultarGnomad(`{ variant_search(query: "${entradaRs.toLowerCase()}", dataset: gnomad_r4) { variant_id } }`)
+        .then(async (busqueda) => {
+          const ids = (busqueda?.data?.variant_search || []).map((v) => v.variant_id).slice(0, 3);
+          const frecuencias = [];
+          for (const id of ids) {
+            const datos = await consultarGnomad(`{ variant(variantId: "${id}", dataset: gnomad_r4) { variant_id genome { af } exome { af } } }`);
+            const frecuencia = resumirFrecuenciaGnomad(datos);
+            if (frecuencia && frecuencia.af !== null) frecuencias.push(`${frecuencia.id}: ${frecuencia.af.toExponential(2)}`);
+          }
+          if (frecuencias.length > 0) {
+            const p = document.createElement("p");
+            p.textContent = `${t("varianteGnomad", idiomaActual)}: ${frecuencias.join(" · ")}`;
+            varianteResultado.appendChild(p);
+          }
+        })
+        .catch(() => {});
     }
     const principal = resumen.consecuencias.find((c) => c.posicionProteina);
     if (principal) {

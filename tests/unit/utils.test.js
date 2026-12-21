@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad, resumirDominios, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -323,5 +323,13 @@ describe("gnomAD", () => {
     const frecuencia = resumirFrecuenciaGnomad({ data: { variant:
       { variant_id: "17-43063931-G-A", exome: { af: 0.0000082 } } } });
     expect(frecuencia.af).toBe(0.0000082);
+  });
+});
+
+describe("InterPro", () => {
+  it("resume dominios con posiciones", () => {
+    const dominios = resumirDominios({ results: [{ metadata: { accession: "IPR001357", name: "BRCT domain", type: "domain" },
+      proteins: [{ entry_protein_locations: [{ fragments: [{ start: 1642, end: 1736 }] }] }] }] });
+    expect(dominios[0].posiciones).toBe("1642–1736");
   });
 });

@@ -76,7 +76,9 @@ bottom you will find:
 9. **Population constraint (gnomAD)** (human genes only): pLI and LOEUF,
    showing how well the gene tolerates losing one copy in the general
    population.
-10. **FASTA sequence**: download the **protein** sequence (UniProt) or the full
+10. **Protein domains (InterPro)**: domains and families with their positions
+    in the sequence, linked to InterPro.
+11. **FASTA sequence**: download the **protein** sequence (UniProt) or the full
    **genomic sequence** of the gene (Ensembl), ready for other tools.
 
 At the bottom of the card there are direct links to NCBI, Ensembl and OMIM.

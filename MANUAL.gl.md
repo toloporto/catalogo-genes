@@ -75,7 +75,9 @@ arriba a abaixo atoparás:
    clúster de expresión.
 9. **Restrición poboacional (gnomAD)** (só xenes humanos): pLI e LOEUF, que
    indican canto tolera o xene perder unha copia en poboación xeral.
-10. **Secuencia FASTA**: descarga a secuencia da **proteína** (UniProt) ou a
+10. **Dominios da proteína (InterPro)**: dominios e familias coas súas
+    posicións na secuencia, enlazados a InterPro.
+11. **Secuencia FASTA**: descarga a secuencia da **proteína** (UniProt) ou a
    **secuencia xenómica** completa do xene (Ensembl), lista para usar noutras
    ferramentas.
 

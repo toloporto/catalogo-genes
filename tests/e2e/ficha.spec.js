@@ -57,6 +57,10 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
     route.fulfill({ json: { data: { gene: { gnomad_constraint:
       { pLI: 0, oe_lof: 0.81, oe_lof_upper: 0.93, exp_lof: 173.7, obs_lof: 140 } } } } }));
 
+  await page.route("**/ebi.ac.uk/interpro/api/**", (route) =>
+    route.fulfill({ json: { results: [{ metadata: { accession: "IPR001357", name: "BRCT domain", type: "domain" },
+      proteins: [{ entry_protein_locations: [{ fragments: [{ start: 1642, end: 1736 }] }] }] }] } }));
+
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
 
@@ -88,6 +92,8 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("Low tissue specificity");
   await expect(ficha).toContainText("Restricción poblacional (gnomAD)");
   await expect(ficha).toContainText("LOEUF 0.93");
+  await expect(ficha).toContainText("Dominios de la proteína (InterPro)");
+  await expect(ficha).toContainText("BRCT domain (IPR001357)");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

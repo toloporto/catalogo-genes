@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, resumirRutasReactome, urlFastaProteina, urlFastaGenomica, urlVepVariante, resumirVariante, resumirInteracciones, resumirExpresion, resumirRestriccion, resumirFrecuenciaGnomad, resumirDominios } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -37,6 +37,7 @@ const fichaFasta = document.getElementById("ficha-fasta");
 const fichaString = document.getElementById("ficha-string");
 const fichaExpresion = document.getElementById("ficha-expresion");
 const fichaGnomad = document.getElementById("ficha-gnomad");
+const fichaInterpro = document.getElementById("ficha-interpro");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -335,6 +336,7 @@ async function cargarClinVar(gen, secuencia) {
   fichaString.innerHTML = "";
   fichaExpresion.innerHTML = "";
   fichaGnomad.innerHTML = "";
+  fichaInterpro.innerHTML = "";
   const taxid = Number(gen.taxid);
   if (taxid && taxid !== 9606) {
     fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
@@ -777,6 +779,57 @@ async function cargarGnomad(gen, secuencia) {
   }
 }
 
+
+// Dominios de la proteína según InterPro.
+async function cargarInterpro(gen, secuencia) {
+  fichaInterpro.innerHTML = "";
+  const acceso = accesoUniProt(gen);
+  if (!acceso) {
+    fichaInterpro.textContent = t("interproSinDatos", idiomaActual);
+    return;
+  }
+  fichaInterpro.textContent = t("interproCargando", idiomaActual);
+  try {
+    const respuesta = await fetch(`https://www.ebi.ac.uk/interpro/api/entry/interpro/protein/uniprot/${encodeURIComponent(acceso)}/?page_size=20`);
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const dominios = resumirDominios(await respuesta.json(), 12);
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    fichaInterpro.innerHTML = "";
+    if (dominios.length === 0) {
+      fichaInterpro.textContent = t("interproSinDatos", idiomaActual);
+      return;
+    }
+    const tabla = document.createElement("table");
+    const cabecera = document.createElement("tr");
+    for (const clave of ["interproDominio", "interproPosiciones"]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = t(clave, idiomaActual);
+      cabecera.appendChild(th);
+    }
+    tabla.appendChild(cabecera);
+    for (const dominio of dominios) {
+      const fila = document.createElement("tr");
+      const tdNombre = document.createElement("td");
+      const enlace = document.createElement("a");
+      enlace.href = `https://www.ebi.ac.uk/interpro/entry/InterPro/${encodeURIComponent(dominio.acceso)}/`;
+      enlace.target = "_blank";
+      enlace.rel = "noopener noreferrer";
+      enlace.textContent = `${dominio.nombre} (${dominio.acceso})`;
+      tdNombre.appendChild(enlace);
+      const tdPosiciones = document.createElement("td");
+      tdPosiciones.textContent = dominio.posiciones || "—";
+      fila.append(tdNombre, tdPosiciones);
+      tabla.appendChild(fila);
+    }
+    fichaInterpro.appendChild(tabla);
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) {
+      fichaInterpro.textContent = t("interproSinDatos", idiomaActual);
+    }
+  }
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
@@ -825,6 +878,7 @@ async function abrirFicha(gen) {
     cargarString({ ...gen, ...extra }, secuencia);
     cargarExpresion({ ...gen, ...extra }, secuencia);
     cargarGnomad({ ...gen, ...extra }, secuencia);
+    cargarInterpro({ ...gen, ...extra }, secuencia);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

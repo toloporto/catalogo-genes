@@ -457,3 +457,21 @@ export function resumirFrecuenciaGnomad(datos) {
   const af = variante.exome?.af ?? variante.genome?.af ?? null;
   return { id: variante.variant_id, af };
 }
+
+// --- Dominios InterPro ---
+export function resumirDominios(datos, limite = 12) {
+  return (datos?.results || [])
+    .filter((r) => r?.metadata?.accession)
+    .slice(0, limite)
+    .map((r) => {
+      const fragmentos = (r.proteins?.[0]?.entry_protein_locations || [])
+        .flatMap((loc) => loc.fragments || [])
+        .map((f) => `${f.start}–${f.end}`);
+      return {
+        acceso: r.metadata.accession,
+        nombre: r.metadata.name || "",
+        tipo: r.metadata.type || "",
+        posiciones: fragmentos.join(", ")
+      };
+    });
+}

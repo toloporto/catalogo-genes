@@ -193,3 +193,25 @@ export function terminoClinVar(simbolo, filtro = "") {
 export function urlBusquedaClinVar(simbolo) {
   return `https://www.ncbi.nlm.nih.gov/clinvar/?term=${encodeURIComponent(simbolo + "[gene]")}`;
 }
+
+// --- Comparador de dos genes ---
+export function terminosGO(gen) {
+  const mapa = new Map();
+  const go = gen?.go || {};
+  for (const categoria of ["BP", "MF", "CC"]) {
+    const lista = Array.isArray(go[categoria]) ? go[categoria] : go[categoria] ? [go[categoria]] : [];
+    for (const termino of lista) {
+      if (termino?.id) mapa.set(termino.id, termino.term || termino.id);
+    }
+  }
+  return mapa;
+}
+
+export function funcionesCompartidas(a, b) {
+  const deA = terminosGO(a);
+  const deB = terminosGO(b);
+  return [...deA.entries()]
+    .filter(([id]) => deB.has(id))
+    .map(([id, termino]) => ({ id, termino }))
+    .sort((x, y) => x.termino.localeCompare(y.termino));
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -183,5 +183,16 @@ describe("ClinVar", () => {
   });
   it("define cuatro recuentos", () => {
     expect(FILTROS_CLINVAR.map((f) => f.clave)).toEqual(["total", "patogenicas", "vus", "benignas"]);
+  });
+});
+
+describe("comparador de genes", () => {
+  const a = { go: { BP: [{ id: "GO:1", term: "reparación" }, { id: "GO:2", term: "ciclo" }], MF: { id: "GO:3", term: "unión" } } };
+  const b = { go: { BP: [{ id: "GO:2", term: "ciclo" }], CC: [{ id: "GO:4", term: "núcleo" }] } };
+  it("cuenta términos GO únicos", () => {
+    expect(terminosGO(a).size).toBe(3);
+  });
+  it("encuentra funciones compartidas", () => {
+    expect(funcionesCompartidas(a, b)).toEqual([{ id: "GO:2", termino: "ciclo" }]);
   });
 });

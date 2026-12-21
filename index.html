@@ -255,6 +255,23 @@
       <div id="funciones-resultado"></div>
     </section>
 
+    <!-- Comparador de dos genes -->
+    <section aria-labelledby="comparador-titulo">
+      <h2 id="comparador-titulo" data-i18n="comparadorTitulo">Comparador de dos genes</h2>
+      <p data-i18n="comparadorDescripcion">Compara dos genes de la especie elegida: tipo, posición, longitud y funciones GO compartidas.</p>
+      <div class="comparador-form">
+        <label><span data-i18n="comparadorGenA">Gen A</span>
+          <input type="text" id="comparador-a" placeholder="BRCA1" autocomplete="off">
+        </label>
+        <label><span data-i18n="comparadorGenB">Gen B</span>
+          <input type="text" id="comparador-b" placeholder="TP53" autocomplete="off">
+        </label>
+        <button type="button" id="btn-comparar" data-i18n="comparadorBoton">Comparar</button>
+      </div>
+      <p id="comparador-estado" role="status" aria-live="polite"></p>
+      <div id="comparador-resultado"></div>
+    </section>
+
     <!-- Ficha detalle de un gen -->
     <dialog id="ficha-gen" class="ficha-gen" aria-labelledby="ficha-titulo">
       <div class="ficha-cabecera">

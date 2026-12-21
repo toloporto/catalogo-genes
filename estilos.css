@@ -770,3 +770,7 @@ footer {
 .ficha-clinvar-lista dt { font-weight: 600; }
 .ficha-clinvar-lista dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .ficha-clinvar-aviso { font-size: 0.85rem; opacity: 0.8; }
+
+.comparador-form { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+.comparador-tabla { border-collapse: collapse; margin: 0.75rem 0; }
+.comparador-tabla th, .comparador-tabla td { border: 1px solid var(--borde, #ccc); padding: 0.4rem 0.6rem; text-align: left; }

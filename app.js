@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -514,6 +514,106 @@ function limpiarTabla() {
 
 
 // ---------- Análisis de funciones GO ----------
+
+
+// --- Comparador de dos genes ---
+const comparadorA = document.getElementById("comparador-a");
+const comparadorB = document.getElementById("comparador-b");
+const comparadorEstado = document.getElementById("comparador-estado");
+const comparadorResultado = document.getElementById("comparador-resultado");
+
+async function buscarGenExacto(simbolo) {
+  const url = "https://mygene.info/v3/query?" + new URLSearchParams({
+    q: `symbol:${simbolo}`,
+    species: selectEspecie.value,
+    fields: "symbol,name,alias,type_of_gene,genomic_pos,entrezgene,ensembl,go",
+    size: "5"
+  });
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(String(resp.status));
+  const datos = await resp.json();
+  const hits = datos.hits || [];
+  return hits.find((g) => (g.symbol || "").toLowerCase() === simbolo.toLowerCase()) || null;
+}
+
+async function compararGenes() {
+  const simboloA = comparadorA.value.trim();
+  const simboloB = comparadorB.value.trim();
+  comparadorResultado.innerHTML = "";
+  if (!simboloA || !simboloB) {
+    comparadorEstado.textContent = t("comparadorFaltan", idiomaActual);
+    return;
+  }
+  comparadorEstado.textContent = t("comparadorBuscando", idiomaActual);
+  try {
+    const [a, b] = await Promise.all([buscarGenExacto(simboloA), buscarGenExacto(simboloB)]);
+    if (!a || !b) {
+      comparadorEstado.textContent = t("comparadorNoEncontrado", idiomaActual, { simbolo: !a ? simboloA : simboloB });
+      return;
+    }
+    comparadorEstado.textContent = "";
+    const filas = [
+      [t("colNombre", idiomaActual), a.name || "—", b.name || "—"],
+      [t("fichaTipo", idiomaActual), a.type_of_gene || "—", b.type_of_gene || "—"],
+      [t("colPosicion", idiomaActual), formatearPosicion(a.genomic_pos), formatearPosicion(b.genomic_pos)],
+      [t("comparadorLongitud", idiomaActual), (longitudGen(a) / 1000).toFixed(1), (longitudGen(b) / 1000).toFixed(1)],
+      [t("comparadorAlias", idiomaActual), String([].concat(a.alias || []).length), String([].concat(b.alias || []).length)],
+      [t("comparadorTerminosGO", idiomaActual), String(terminosGO(a).size), String(terminosGO(b).size)],
+      ["Entrez", String(a.entrezgene || "—"), String(b.entrezgene || "—")]
+    ];
+    const tabla = document.createElement("table");
+    tabla.className = "comparador-tabla";
+    const thead = document.createElement("thead");
+    const cab = document.createElement("tr");
+    for (const texto of [t("comparadorCampo", idiomaActual), a.symbol, b.symbol]) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = texto;
+      cab.appendChild(th);
+    }
+    thead.appendChild(cab);
+    tabla.appendChild(thead);
+    const cuerpo = document.createElement("tbody");
+    for (const [campo, va, vb] of filas) {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = campo;
+      const tdA = document.createElement("td"); tdA.textContent = va;
+      const tdB = document.createElement("td"); tdB.textContent = vb;
+      tr.append(th, tdA, tdB);
+      cuerpo.appendChild(tr);
+    }
+    tabla.appendChild(cuerpo);
+    comparadorResultado.appendChild(tabla);
+    const compartidas = funcionesCompartidas(a, b);
+    const titulo = document.createElement("h3");
+    titulo.textContent = t("comparadorCompartidas", idiomaActual, { n: compartidas.length });
+    comparadorResultado.appendChild(titulo);
+    if (compartidas.length === 0) {
+      const p = document.createElement("p");
+      p.textContent = t("comparadorSinCompartidas", idiomaActual);
+      comparadorResultado.appendChild(p);
+    } else {
+      const ul = document.createElement("ul");
+      for (const { id, termino } of compartidas.slice(0, 20)) {
+        const li = document.createElement("li");
+        const enlace = document.createElement("a");
+        enlace.href = `https://amigo.geneontology.org/amigo/term/${id}`;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        enlace.textContent = `${termino} (${id})`;
+        li.appendChild(enlace);
+        ul.appendChild(li);
+      }
+      comparadorResultado.appendChild(ul);
+    }
+  } catch {
+    comparadorEstado.textContent = t("comparadorError", idiomaActual);
+  }
+}
+
+document.getElementById("btn-comparar").addEventListener("click", compararGenes);
 
 async function analizarFuncionesGO() {
   const genes = resultadosFiltrados.slice(0, 100);

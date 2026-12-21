@@ -334,3 +334,26 @@ export function resumirAsociaciones(datos, limite = 8) {
 export function urlOpenTargets(ensemblId) {
   return `https://platform.opentargets.org/target/${encodeURIComponent(ensemblId)}/associations`;
 }
+
+// --- Estructura predicha AlphaFold ---
+export function accesoUniProt(gen) {
+  const swiss = gen?.uniprot?.["Swiss-Prot"];
+  if (Array.isArray(swiss)) return swiss[0] || null;
+  return swiss || null;
+}
+
+export function resumirAlphaFold(datos) {
+  const modelo = Array.isArray(datos) ? datos[0] : datos;
+  if (!modelo) return null;
+  const porcentaje = (fraccion) => Math.round((Number(fraccion) || 0) * 100);
+  return {
+    acceso: modelo.uniprotAccession || modelo.modelEntityId || "",
+    plddtMedio: typeof modelo.globalMetricValue === "number" ? modelo.globalMetricValue : null,
+    muyAlta: porcentaje(modelo.fractionPlddtVeryHigh),
+    alta: porcentaje(modelo.fractionPlddtConfident),
+    baja: porcentaje(modelo.fractionPlddtLow),
+    muyBaja: porcentaje(modelo.fractionPlddtVeryLow),
+    pdbUrl: modelo.pdbUrl || "",
+    version: modelo.latestVersion || ""
+  };
+}

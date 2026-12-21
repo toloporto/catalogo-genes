@@ -21,7 +21,7 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
       ] });
     }
     return route.fulfill({ json: { ...GEN, type_of_gene: "protein-coding", MIM: "113705", HGNC: "1100",
-      homologene: { id: 5276, genes: [[9606, 672], [10090, 12189]] } } });
+      homologene: { id: 5276, genes: [[9606, 672], [10090, 12189]] }, uniprot: { "Swiss-Prot": "P38398" } } });
   });
 
   await page.route("**/eutils.ncbi.nlm.nih.gov/**", (route) => {
@@ -36,6 +36,11 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
     route.fulfill({ json: { data: { target: { associatedDiseases: { count: 1324, rows: [
       { score: 0.8436, disease: { id: "MONDO_0007254", name: "breast cancer" } }
     ] } } } } }));
+
+  await page.route("**/alphafold.ebi.ac.uk/api/prediction/**", (route) =>
+    route.fulfill({ json: [{ globalMetricValue: 41.59, fractionPlddtVeryHigh: 0.111,
+      fractionPlddtConfident: 0.063, fractionPlddtLow: 0.022, fractionPlddtVeryLow: 0.804,
+      pdbUrl: "https://alphafold.ebi.ac.uk/files/AF-P38398-F1-model_v6.pdb" }] }));
 
   await page.goto("/?gen=BRCA1&especie=human");
   await page.click(".btn-ficha");
@@ -56,6 +61,8 @@ test("la ficha detalle muestra datos extra y se cierra", async ({ page }) => {
   await expect(ficha).toContainText("Enfermedades asociadas (Open Targets)");
   await expect(ficha).toContainText("breast cancer");
   await expect(ficha).toContainText("0.84");
+  await expect(ficha).toContainText("Estructura predicha (AlphaFold)");
+  await expect(ficha).toContainText("41.6");
 
   await page.click("#btn-cerrar-ficha");
   await expect(ficha).toBeHidden();

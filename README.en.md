@@ -34,6 +34,7 @@ Direct example: [search BRCA1 in human](https://toloporto.github.io/catalogo-gen
 - Ortholog matrix in the card: the equivalent gene in all 6 species according to HomoloGene, with symbol, name and position.
 - ClinVar variants in human gene cards: total, pathogenic, uncertain significance (VUS) and benign counts via NCBI E-utilities, with a link to ClinVar.
 - Associated diseases in human gene cards via Open Targets, with association scores.
+- AlphaFold predicted structure in the card: mean pLDDT, per-residue confidence and PDB download.
 - Two-gene comparator: type, position, length, aliases, GO terms and shared GO functions.
 - GO function analysis: Gene Ontology terms shared by the result genes, by category, exportable to CSV.
 - GO enrichment with g:Profiler: FDR-adjusted p-values (Benjamini-Hochberg) for all 6 species.
@@ -42,7 +43,7 @@ Direct example: [search BRCA1 in human](https://toloporto.github.io/catalogo-gen
 - Installable PWA with offline support and local backup data if the API fails.
 - Interactive Plotly charts: chromosome distribution, genomic position, gene types, longest genes and strand distribution, with a text-table alternative.
 - WCAG 2.1 AA accessibility: skip link, visible focus, live regions and accessible tables.
-- Unit tests (Vitest, 61) and E2E tests (Playwright, 51; 19 accessibility).
+- Unit tests (Vitest, 62) and E2E tests (Playwright, 51; 19 accessibility).
 - Continuous integration with GitHub Actions.
 
 ## Technologies
@@ -76,7 +77,7 @@ npm test          # unit tests (Vitest)
 npm run test:e2e  # end-to-end (Playwright)
 ```
 
-The current suite has 61 unit tests and 51 E2E tests, 19 of them for
+The current suite has 62 unit tests and 51 E2E tests, 19 of them for
 accessibility. The first time, install the Playwright browser with
 `npx playwright install chromium`.
 

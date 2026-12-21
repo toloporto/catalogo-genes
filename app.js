@@ -1,7 +1,7 @@
 import { t, formatearNumero, formatearFecha } from "./i18n.js";
 import { preguntarIA } from "./ia.js";
 import { actualizarGrafico } from "./graficos.js";
-import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets } from "./utils.js";
+import { formatearPosicion, valorOrdenable, detallesGen, consultaListaGenes, parsearListaGenes, resumirFuncionesGO, ortologosPorEspecie, FILTROS_CLINVAR, terminoClinVar, urlBusquedaClinVar, funcionesCompartidas, terminosGO, longitudGen, consultaRegion, parsearRegion, posicionPrincipal, generarCsvGO, ORGANISMOS_GPROFILER, formatearPValor, resumirEnriquecimiento, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold } from "./utils.js";
 
 const form = document.getElementById("form-busqueda");
 const inputGen = document.getElementById("gen");
@@ -31,6 +31,7 @@ const fichaEnlaces = document.getElementById("ficha-enlaces");
 const fichaOrtologos = document.getElementById("ficha-ortologos");
 const fichaClinvar = document.getElementById("ficha-clinvar");
 const fichaOpenTargets = document.getElementById("ficha-opentargets");
+const fichaAlphaFold = document.getElementById("ficha-alphafold");
 let fichaSecuencia = 0;
 
 // Lleva el foco y la vista al encabezado de resultados.
@@ -323,6 +324,7 @@ function pintarOrtologos(matriz, detalles) {
 async function cargarClinVar(gen, secuencia) {
   fichaClinvar.innerHTML = "";
   fichaOpenTargets.innerHTML = "";
+  fichaAlphaFold.innerHTML = "";
   const taxid = Number(gen.taxid);
   if (taxid && taxid !== 9606) {
     fichaClinvar.textContent = t("clinvarSoloHumano", idiomaActual);
@@ -441,6 +443,58 @@ async function cargarOpenTargets(gen, secuencia) {
   }
 }
 
+
+// Estructura predicha AlphaFold a partir del acceso UniProt Swiss-Prot.
+async function cargarAlphaFold(gen, secuencia) {
+  fichaAlphaFold.innerHTML = "";
+  const acceso = accesoUniProt(gen);
+  if (!acceso) {
+    fichaAlphaFold.textContent = t("alphaFoldSinDatos", idiomaActual);
+    return;
+  }
+  fichaAlphaFold.textContent = t("alphaFoldCargando", idiomaActual);
+  try {
+    const respuesta = await fetch(`https://alphafold.ebi.ac.uk/api/prediction/${encodeURIComponent(acceso)}`);
+    if (!respuesta.ok) throw new Error(String(respuesta.status));
+    const datos = await respuesta.json();
+    if (secuencia !== fichaSecuencia || !fichaGen.open) return;
+    const resumen = resumirAlphaFold(datos);
+    fichaAlphaFold.innerHTML = "";
+    if (!resumen) {
+      fichaAlphaFold.textContent = t("alphaFoldSinDatos", idiomaActual);
+      return;
+    }
+    const lista = document.createElement("dl");
+    lista.className = "ficha-clinvar-lista";
+    const dt = document.createElement("dt");
+    dt.textContent = `${t("alphaFoldPlddt", idiomaActual)} (${acceso})`;
+    const dd = document.createElement("dd");
+    dd.textContent = resumen.plddtMedio !== null ? resumen.plddtMedio.toFixed(1) : "—";
+    lista.append(dt, dd);
+    const confianza = document.createElement("p");
+    confianza.textContent = t("alphaFoldConfianza", idiomaActual, resumen);
+    const enlaceVer = document.createElement("a");
+    enlaceVer.href = `https://alphafold.ebi.ac.uk/entry/${encodeURIComponent(acceso)}`;
+    enlaceVer.target = "_blank";
+    enlaceVer.rel = "noopener noreferrer";
+    enlaceVer.textContent = t("alphaFoldVer", idiomaActual);
+    fichaAlphaFold.append(lista, confianza, enlaceVer);
+    if (resumen.pdbUrl) {
+      const separador = document.createTextNode(" · ");
+      const enlacePdb = document.createElement("a");
+      enlacePdb.href = resumen.pdbUrl;
+      enlacePdb.target = "_blank";
+      enlacePdb.rel = "noopener noreferrer";
+      enlacePdb.textContent = t("alphaFoldPdb", idiomaActual);
+      fichaAlphaFold.append(separador, enlacePdb);
+    }
+  } catch {
+    if (secuencia === fichaSecuencia && fichaGen.open) {
+      fichaAlphaFold.textContent = t("alphaFoldSinDatos", idiomaActual);
+    }
+  }
+}
+
 // Muestra al instante lo ya descargado y pide bajo demanda los campos
 // extra (tipo, MIM, HGNC, hebra). Si la red falla, la ficha sigue útil.
 async function abrirFicha(gen) {
@@ -458,7 +512,7 @@ async function abrirFicha(gen) {
   if (!id) return;
   fichaEstado.textContent = t("fichaCargando", idiomaActual);
   try {
-    const campos = "symbol,name,alias,summary,type_of_gene,genomic_pos,entrezgene,ensembl,taxid,MIM,HGNC,homologene";
+    const campos = "symbol,name,alias,summary,type_of_gene,genomic_pos,entrezgene,ensembl,taxid,MIM,HGNC,homologene,uniprot";
     const respuesta = await fetch(`https://mygene.info/v3/gene/${encodeURIComponent(id)}?fields=${campos}`);
     if (!respuesta.ok) throw new Error(String(respuesta.status));
     const extra = await respuesta.json();
@@ -483,6 +537,7 @@ async function abrirFicha(gen) {
     pintarOrtologos(matriz, detalles);
     cargarClinVar({ ...gen, ...extra }, secuencia);
     cargarOpenTargets({ ...gen, ...extra }, secuencia);
+    cargarAlphaFold({ ...gen, ...extra }, secuencia);
   } catch {
     if (secuencia === fichaSecuencia && fichaGen.open) {
       fichaEstado.textContent = t("fichaSinExtra", idiomaActual);

@@ -34,6 +34,7 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - Matriz de ortólogos na ficha: o xene equivalente nas 6 especies segundo HomoloGene, con símbolo, nome e posición.
 - Variantes ClinVar na ficha de xenes humanos: recontos total, patoxénicas, de significado incerto (VUS) e benignas vía NCBI E-utilities, con ligazón a ClinVar.
 - Enfermidades asociadas na ficha de xenes humanos vía Open Targets, con puntuación de asociación.
+- Estrutura predita AlphaFold na ficha: pLDDT medio, confianza por residuo e descarga PDB.
 - Comparador de dous xenes: tipo, posición, lonxitude, alias, termos GO e funcións GO compartidas.
 - Análise de funcións GO: termos de Gene Ontology compartidos polos xenes dos resultados, por categoría, exportable a CSV.
 - Enriquecemento GO con g:Profiler: p-valores axustados por FDR (Benjamini-Hochberg) para as 6 especies.
@@ -42,7 +43,7 @@ Exemplo directo: [buscar BRCA1 en humano](https://toloporto.github.io/catalogo-g
 - PWA instalable con funcionamento offline e datos locais de respaldo se a API falla.
 - Gráficos interactivos con Plotly: distribución por cromosoma, posición xenómica, tipos de xene, xenes máis longos e distribución por febra, con alternativa textual en táboa.
 - Accesibilidade WCAG 2.1 AA: skip link, foco visible, rexións de estado e táboas accesibles.
-- Tests unitarios (Vitest, 61) e E2E (Playwright, 51; 19 de accesibilidade).
+- Tests unitarios (Vitest, 62) e E2E (Playwright, 51; 19 de accesibilidade).
 - Integración continua con GitHub Actions.
 
 ## Tecnoloxías
@@ -76,7 +77,7 @@ npm test          # unitarios (Vitest)
 npm run test:e2e  # end-to-end (Playwright)
 ```
 
-A suite actual suma 61 tests unitarios e 51 E2E, dos cales 19 son de
+A suite actual suma 62 tests unitarios e 51 E2E, dos cales 19 son de
 accesibilidade. A primeira vez, instala o navegador de Playwright con
 `npx playwright install chromium`.
 

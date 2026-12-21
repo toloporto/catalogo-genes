@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
+import { esCromosoma, formatearPosicion, posicionPrincipal, terminoClinVar, urlBusquedaClinVar, FILTROS_CLINVAR, funcionesCompartidas, terminosGO, parsearRegion, consultaRegion, generarCsvGO, formatearPValor, resumirEnriquecimiento, ORGANISMOS_GPROFILER, construirPromptInforme, informeLocal, extraerTextoInforme, resumirAsociaciones, urlOpenTargets, accesoUniProt, resumirAlphaFold, valorOrdenable, detallesGen, longitudGen, contarPorTipo, contarPorHebra, genesMasLargos, parsearListaGenes, consultaListaGenes, resumirFuncionesGO, ortologosPorEspecie } from "../../utils.js";
 
 describe("formatearPosicion", () => {
   it("devuelve — si no hay posición", () => {
@@ -261,5 +261,16 @@ describe("Open Targets", () => {
     ] } } } };
     expect(resumirAsociaciones(datos)).toEqual([{ id: "MONDO_0007254", enfermedad: "breast cancer", puntuacion: 0.84 }]);
     expect(urlOpenTargets("ENSG00000012048")).toContain("ENSG00000012048");
+  });
+});
+
+describe("AlphaFold", () => {
+  it("extrae acceso UniProt y resume pLDDT", () => {
+    expect(accesoUniProt({ uniprot: { "Swiss-Prot": "P38398" } })).toBe("P38398");
+    const resumen = resumirAlphaFold([{ globalMetricValue: 41.59, fractionPlddtVeryHigh: 0.111,
+      fractionPlddtConfident: 0.063, fractionPlddtLow: 0.022, fractionPlddtVeryLow: 0.804,
+      pdbUrl: "https://example.org/AF-P38398-F1.pdb" }]);
+    expect(resumen.plddtMedio).toBe(41.59);
+    expect(resumen.muyBaja).toBe(80);
   });
 });
